@@ -2364,7 +2364,7 @@ function addUser_(d) {
     function setLoading(on) { $('loader').hidden = !on; }
 
     /* ---------------- Session & settings ---------------- */
-    function getApiUrl() { return (localStorage.getItem(LS_URL) || '').trim(); }
+    function getApiUrl() { return (localStorage.getItem(LS_URL) || 'https://script.google.com/macros/s/AKfycbxs6pHFqGjnynNX5kjLbTz1DacBHwmBBQvvWGIQVEyDtpeUfBe9IFKlZIunDk198CM8mg/exec').trim(); }
     function isDemo() { return !getApiUrl(); }
     // "Remember me" sessions live in localStorage and survive the
     // app/browser closing; unticked sessions live in sessionStorage
