@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.hasib_medicine_corner_firp.twa",
+        "sha256_cert_fingerprints": ["53:2A:EF:17:AF:FB:C8:28:B9:62:43:7D:24:B5:40:61:DC:3E:C5:1E:36:40:C1:89:95:BA:CB:64:85:3C:11:19"]
+      }
+    }]
