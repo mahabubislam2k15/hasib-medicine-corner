@@ -212,6 +212,7 @@
         padding: 6px 12px; font-size: 0.82rem; color: var(--muted); font-weight: 600;
       }
       .stat-chip b { color: var(--ink); }
+      .stat-chip.ok b { color: var(--green); }
       .stat-chip.warn b { color: var(--amber); }
       .stat-chip.bad b { color: var(--red); }
       button.stat-chip { cursor: pointer; }
@@ -268,6 +269,28 @@
       #bottomnav button.active { color: var(--accent); }
       #bottomnav button[hidden] { display: none !important; }
       #bottomnav[hidden] { display: none !important; }
+
+      /* ---------- Due ---------- */
+      .credit-box { margin-top: 14px; padding: 12px 13px; border: 1.5px solid var(--amber); background: var(--amber-bg); border-radius: 12px; }
+      .credit-box .remember-row { margin: 0; font-weight: 700; }
+      .due-live { margin-top: 8px; font-size: 0.95rem; line-height: 1.5; }
+      .due-total-card { margin-top: 14px; text-align: center; }
+      .due-total-card .k { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+      .due-total-card .v { font-size: 1.9rem; font-weight: 800; color: var(--amber); margin-top: 4px; }
+      .due-toggle { display: flex; gap: 8px; margin-top: 14px; }
+      .due-toggle button { flex: 1; padding: 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); font-weight: 700; }
+      .due-toggle button.active { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+      .due-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 10px; }
+      .due-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+      .due-name { font-weight: 750; font-size: 1.02rem; }
+      .due-sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; line-height: 1.5; }
+      .due-remaining { font-weight: 800; color: var(--amber); white-space: nowrap; text-align: right; }
+      .due-remaining small { display: block; color: var(--muted); font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+      .due-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); font-size: 0.75rem; font-weight: 750; }
+      .due-badge.paid { background: var(--green-bg); color: var(--green); }
+      .tx-badge.due { background: var(--amber-bg); color: var(--amber); }
+      .due-pay-form { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .rc-paid-due { display: flex; justify-content: space-between; font-weight: 700; padding-top: 6px; }
 
       /* ---------- Detail sheet ---------- */
       #sheet-backdrop {
@@ -672,7 +695,8 @@
         font-size: 0.92rem; line-height: 1.45;
       }
       #receipt-card .rc-shop { text-align: center; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
-      #receipt-card .rc-kind { text-align: center; font-weight: 700; margin-top: 3px; }
+      #receipt-card .rc-address, #receipt-card .rc-phone { text-align: center; font-size: 0.82rem; line-height: 1.35; margin-top: 2px; }
+      #receipt-card .rc-kind { text-align: center; font-weight: 700; margin-top: 6px; }
       #receipt-card .rc-meta { margin-top: 12px; border-top: 1px dashed #999; padding-top: 10px; word-break: break-word; }
       #receipt-card table { width: 100%; border-collapse: collapse; margin-top: 12px; }
       #receipt-card th, #receipt-card td { padding: 6px 2px; vertical-align: top; }
@@ -688,11 +712,25 @@
       .receipt-actions .btn { flex: 1; min-width: 130px; }
       @media print {
         @page { size: 80mm auto; margin: 4mm; }
-        body * { visibility: hidden !important; }
-        #receipt-card, #receipt-card * { visibility: visible !important; }
+        /* Remove everything except the receipt card from the printed
+           layout entirely (display:none, not visibility:hidden) so the
+           printout is exactly one copy on one page. */
+        #app > *:not(#receipt-backdrop) { display: none !important; }
+        #receipt-backdrop {
+          position: static !important; display: block !important;
+          background: none !important; padding: 0 !important;
+        }
+        #receipt-sheet {
+          position: static !important; max-height: none !important;
+          overflow: visible !important; box-shadow: none !important;
+          border-radius: 0 !important; padding: 0 !important;
+          width: auto !important; max-width: none !important;
+          background: #fff !important;
+        }
+        #receipt-sheet > *:not(#receipt-card) { display: none !important; }
         #receipt-card {
-          position: absolute; left: 0; top: 0; width: 80mm; max-width: 80mm;
-          margin: 0; border: none; border-radius: 0; padding: 2mm;
+          position: static; width: 72mm; max-width: 72mm;
+          margin: 0; border: none; border-radius: 0; padding: 0;
           background: #fff !important; color: #000 !important;
           -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
@@ -876,7 +914,7 @@
 
         <button class="text-link" id="login-setup-link" type="button">New here? Open the setup guide →</button>
         <noscript><div class="form-error show">JavaScript is turned off or blocked in this view, so sign-in cannot work. Please open the app from its hosting link in a normal browser tab.</div></noscript>
-        <p class="build-stamp">App build v27 · 2 Dec 2026</p>
+        <p class="build-stamp">App build v32 · 21 Dec 2026</p>
       </section>
 
       <!-- ================= SHELL ================= -->
@@ -976,6 +1014,7 @@
               <div class="dash-card"><div class="k">Daily Total Sales Amount</div><div class="v money" id="dash-total-amount">৳0</div><div class="sub">For selected day</div></div>
               <div class="dash-card"><div class="k">Daily Total Units Sold</div><div class="v" id="dash-total-units">0</div><div class="sub">Pieces / packs</div></div>
               <div class="dash-card"><div class="k">Transactions</div><div class="v" id="dash-total-tx">0</div><div class="sub">Bills that day</div></div>
+              <div class="dash-card"><div class="k">Due collected</div><div class="v money" id="dash-due-collected">৳0</div><div class="sub">Credit payments that day (counted in total)</div></div>
             </div>
 
             <h2 style="font-size:1.02rem; margin-top:20px">Transactions</h2>
@@ -998,6 +1037,7 @@
                 <div class="dm-cell"><div class="k">Monthly Total Units Sold</div><div class="v" id="dash-month-units">0</div></div>
                 <div class="dm-cell"><div class="k">Transactions</div><div class="v" id="dash-month-tx">0</div></div>
               </div>
+              <p class="dm-note" id="dash-month-due">Due collected this month: ৳0 (counted in sales above)</p>
               <p class="dm-note" id="dash-month-note">Linked to the date above — pick any date and this shows that whole month. Updates straight away when a sale is recorded, and drops when a return is recorded.</p>
             </div>
 
@@ -1005,6 +1045,27 @@
             <p class="screen-sub">All sales and returns for the selected month, grouped by medicine. Quantities and values are net — returns are subtracted at their refunded price. Values use the Actual Selling Price recorded for each sale, so discounted sales count at the price actually charged.</p>
             <div id="dash-monthly-list"></div>
           </div>
+        </section>
+
+        <!-- ========== Due / DUE (owner + staff) ========== -->
+        <section id="screen-dues" class="screen" hidden>
+          <div class="screen-head"><h1>Due</h1></div>
+          <p class="screen-sub">Customers who took medicine on credit (Due). Tap <b>Pay</b> when they pay — full or partial.</p>
+          <div class="card due-total-card">
+            <div class="k">Total outstanding due</div>
+            <div class="v" id="dues-total">৳0</div>
+          </div>
+          <div class="search-wrap" style="position:static; padding:14px 0 4px">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="dues-search" type="search" placeholder="Search customer name or phone…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="due-toggle" role="tablist" aria-label="Due list filter">
+            <button type="button" id="dues-tab-open" class="active">Open</button>
+            <button type="button" id="dues-tab-paid">Paid</button>
+          </div>
+          <div id="dues-list"></div>
         </section>
 
         <!-- ========== SETTINGS ========== -->
@@ -1021,7 +1082,7 @@
               <button class="btn" type="button" id="firebase-test-btn" style="flex:1">Check connection</button>
               <button class="btn ghost" type="button" id="firebase-copy-btn" style="flex:1">Copy config template</button>
             </div>
-            <p class="hint mt">Collections: <code>users</code> · <code>medicines</code> · <code>medicine_prices</code> (purchase prices kept separate so staff never see them) · <code>transactions</code>. The config is baked into this copy, so every device connects to the same project automatically.</p>
+            <p class="hint mt">Collections: <code>users</code> · <code>medicines</code> · <code>medicine_prices</code> (purchase prices kept separate so staff never see them) · <code>transactions</code> · <code>dues</code> (Due). The config is baked into this copy, so every device connects to the same project automatically.</p>
           </div>
 
           <div class="card">
@@ -1147,6 +1208,7 @@
             <li><b><code>medicines</code></b> — <code>name</code>, <code>generic</code>, <code>company</code>, <code>stock</code>, <code>sold</code>, <code>minSellPrice</code>. This is the public medicine document everyone signed in can read.</li>
             <li><b><code>medicine_prices</code></b> — <code>purchasePrice</code> only, in a separate collection keyed by the medicine ID. Staff screens never render it; the sale check reads it internally to block a staff sale below cost with “Sale blocked: Selling price is below the allowed limit.” — the exact price is never shown. Owners see the red below-purchase alert and may still proceed.</li>
             <li><b><code>transactions</code></b> — every sale, return and stock log: <code>transactionId</code>, <code>timestamp</code>, <code>dateStr</code>, <code>monthStr</code>, <code>type</code> (<code>sale</code> / <code>return</code> / <code>add_stock</code> / <code>edit</code> / <code>delete</code>), <code>userName</code>, <code>userRole</code>, <code>items</code> array, <code>othersAmount</code> and <code>netTotal</code>. Multi-item bills share one <code>transactionId</code> and one document with all items inside.</li>
+            <li><b><code>dues</code></b> — credit entries: <code>customerName</code>, <code>customerPhone</code>, <code>transactionId</code>, <code>totalAmount</code>, <code>paidAmount</code>, <code>dueAmount</code> (remaining), <code>status</code> (<code>open</code> / <code>partial</code> / <code>paid</code>), items summary and a <code>payments</code> array. No purchase prices. <b>Updating from an older build:</b> add the <code>dues</code> line from the rules below to your published Firestore rules, or Due will be permission-denied.</li>
             <li><b>Remember me</b> still works exactly as before: ticked = saved in <code>localStorage</code> until Log out; unticked = <code>sessionStorage</code> for the tab only. On startup the saved session is re-checked against the <code>users</code> collection — a removed user or changed PIN signs that device out.</li>
             <li><b>Dashboard</b> stays owner-only: Daily shows chronological receipt boxes (newest first, bills grouped), Monthly shows the calendar-month product-wise net breakdown with the Others row. Both load on demand — opening the Dashboard fetches just the selected month's transactions, and totals refresh after every sale or return you record.</li>
           </ul>
@@ -1176,6 +1238,9 @@ service cloud.firestore {
     // ever creates and reads them, so updates and deletes are
     // denied for every client.
     match /transactions/{id} { allow read, create: if request.auth != null; }
+    // Due (credit dues): created by a credit sale, updated when
+    // the customer pays (partial or full). No purchase prices here.
+    match /dues/{id} { allow read, create, update: if request.auth != null; }
   }
 }</pre>
             <button class="btn" type="button" id="copy-rules-btn">Copy Firestore rules</button>
@@ -1303,6 +1368,10 @@ service cloud.firestore {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>
           Dashboard
         </button>
+        <button type="button" data-nav="dues">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Due
+        </button>
         <button type="button" data-nav="logs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
           Activity
@@ -1339,7 +1408,7 @@ service cloud.firestore {
        The build stamp must match the line printed under the login
        form, so a screenshot alone shows which build is running.
        ============================================================ */
-    window.__hmcBuild = 'v27';
+    window.__hmcBuild = 'v31';
     window.__hmcLoginReady = false;
     window.__hmcShowLoginError = function (msg) {
       var err = document.getElementById('login-error');
@@ -1806,6 +1875,55 @@ service cloud.firestore {
       var d = new Date(tx.timestamp); tx.dateStr = tx.dateStr || fbDateStr(d); tx.monthStr = tx.monthStr || fbMonthStr(tx.dateStr);
       await fbDb.collection('transactions').add(tx);
     }
+    // ---- Due (credit / due) helpers ----
+    // A credit sale is still a sale on the sale day; the unpaid
+    // part lives in the `dues` collection until the customer pays.
+    // Dues docs NEVER contain purchase prices.
+    function fbRound2(n){ return Math.round((Number(n)||0)*100)/100; }
+    function fbDueStatus(total, paid, remaining){
+      if(remaining<=0) return 'paid';
+      return paid>0 ? 'partial' : 'open';
+    }
+    // Parse/validate the credit part of a sale against its charged
+    // total. Returns {error} or {paymentType, paidAmount, dueAmount}.
+    // Cash sale: paid in full. Credit sale: customer name required,
+    // paid-now 0..total, and some due must remain (paid == total is
+    // a normal cash sale — untick Due instead).
+    function fbCreditParse(d, total, customerName){
+      var isDue = d.paymentType==='due' || d.isCredit===true || String(d.isCredit)==='true';
+      total = fbRound2(total);
+      if(!isDue) return {paymentType:'cash', paidAmount:total, dueAmount:0};
+      if(!String(customerName||'').trim()) return {error:'Customer name is required for a credit sale.'};
+      var rawPaid = (d.paidNow!==undefined && d.paidNow!==null && String(d.paidNow).trim()!=='') ? d.paidNow
+                  : ((d.paidAmount!==undefined && d.paidAmount!==null && String(d.paidAmount).trim()!=='') ? d.paidAmount : 0);
+      var paid = Number(rawPaid);
+      if(!isFinite(paid) || paid<0) return {error:'Paid now must be 0 or more.'};
+      paid = fbRound2(paid);
+      if(paid>total) return {error:'Paid now cannot be more than the total amount.'};
+      var due = fbRound2(total-paid);
+      if(due<=0) return {error:'Paid now equals the total — untick Due for a fully paid sale.'};
+      return {paymentType:'due', paidAmount:paid, dueAmount:due};
+    }
+    async function fbWriteDue(me, txnId, ts, customerName, customerPhone, total, credit, items, othersAmount, totalAdjustment){
+      if(credit.paymentType!=='due') return null;
+      var dstr = fbDateStr(new Date(ts));
+      var doc = {
+        customerName:String(customerName||''), customerPhone:String(customerPhone||''),
+        transactionId:txnId, totalAmount:fbRound2(total),
+        paidAmount:credit.paidAmount, dueAmount:credit.dueAmount,
+        status:fbDueStatus(total, credit.paidAmount, credit.dueAmount),
+        createdAt:ts, dateStr:dstr, monthStr:fbMonthStr(dstr),
+        createdBy:me.displayName||me.username, createdByUsername:me.username, createdByRole:me.role,
+        othersAmount:fbRound2(othersAmount||0), totalAdjustment:fbRound2(totalAdjustment||0),
+        // Selling-price detail only (never purchase price) so the
+        // Due invoice and the fully-paid product breakdown can be
+        // built from this doc alone.
+        items:(items||[]).map(function(it){ return {medicineId:String(it.medicineId||''), medicineName:String(it.medicineName||''), company:String(it.company||''), quantity:Number(it.quantity)||0, unitPrice:it.unitPrice!=null?fbRound2(it.unitPrice):null, lineTotal:it.lineTotal!=null?fbRound2(it.lineTotal):null}; }),
+        payments:[]
+      };
+      var ref = await fbDb.collection('dues').add(doc);
+      return ref.id;
+    }
     // Never surface raw Firestore SDK internals to the user. The
     // "INTERNAL ASSERTION FAILED: Unexpected state" crash (and other
     // low-level sync errors) becomes a plain, actionable message.
@@ -1903,10 +2021,19 @@ service cloud.firestore {
             var others5=(d.othersAmount===''||d.othersAmount==null||d.othersAmount===undefined||isNaN(Number(d.othersAmount)))?0:Math.max(0,Math.round(Number(d.othersAmount)*100)/100);
             var customerName5=String(d.customerName||'').trim(); var customerPhone5=String(d.customerPhone||'').trim(); if(customerPhone5 && !/^[+0-9\s-]+$/.test(customerPhone5)) return fail('Customer phone can contain only digits, +, - and spaces.');
             var manual5=null; if(d.manualTotal!==undefined && d.manualTotal!==null && String(d.manualTotal).trim()!==''){ manual5=Number(d.manualTotal); if(!isFinite(manual5)||manual5<0) return fail('Total amount must be 0 or more — or leave it blank for the auto total.'); manual5=Math.round(manual5*100)/100; }
+            var autoTotal5=Math.round(((price5*qty5)+others5)*100)/100; var total5=manual5!==null?manual5:autoTotal5; var adj5=Math.round((total5-autoTotal5)*100)/100;
+            // Staff must not bypass the below-purchase block by
+            // lowering the MANUAL total: the charged amount for the
+            // medicine itself (Others excluded) must cover the total
+            // purchase cost. The error never reveals that cost.
+            if(me5.role==='staff' && manual5!==null && fbRound2(total5-others5) < fbRound2(qty5*pp5)) return fail('Sale blocked: Total amount is below the allowed limit.');
+            var credit5=fbCreditParse(d, total5, customerName5); if(credit5.error) return fail(credit5.error);
             await ref5.update({stock:(Number(cur5.stock)||0)-qty5, sold:(Number(cur5.sold!=null?cur5.sold:cur5.totalSold)||0)+qty5, updatedAt:new Date().toISOString()});
-            var autoTotal5=Math.round(((price5*qty5)+others5)*100)/100; var total5=manual5!==null?manual5:autoTotal5; var adj5=Math.round((total5-autoTotal5)*100)/100; var txn5=fbTxnId(); var ts5=new Date().toISOString();
-            await fbWriteTx({transactionId:txn5, timestamp:ts5, type:'sale', userName:me5.username, userRole:me5.role, customerName:customerName5, customerPhone:customerPhone5, items:[{medicineId:String(d.id), medicineName:String(cur5.name||''), quantity:qty5, unitPrice:price5, lineTotal:Math.round(price5*qty5*100)/100}], othersAmount:others5, othersRefund:0, autoTotal:autoTotal5, totalAdjustment:adj5, discountAmount:adj5<0?-adj5:0, netTotal:total5, actionLabel:'SELL'});
-            var fresh5=await ref5.get(); fbCachePrices[String(d.id)]=pp5; return ok(Object.assign(fbMedObj(fresh5.id, fresh5.data()||{}, me5.role), {chargedTotal:total5, autoTotal:autoTotal5, totalAdjustment:adj5}));
+            var txn5=fbTxnId(); var ts5=new Date().toISOString();
+            var items5=[{medicineId:String(d.id), medicineName:String(cur5.name||''), company:String(cur5.company||''), quantity:qty5, unitPrice:price5, lineTotal:Math.round(price5*qty5*100)/100}];
+            await fbWriteTx({transactionId:txn5, timestamp:ts5, type:'sale', userName:me5.username, userRole:me5.role, customerName:customerName5, customerPhone:customerPhone5, items:items5, othersAmount:others5, othersRefund:0, autoTotal:autoTotal5, totalAdjustment:adj5, discountAmount:adj5<0?-adj5:0, netTotal:total5, paymentType:credit5.paymentType, paidAmount:credit5.paidAmount, dueAmount:credit5.dueAmount, actionLabel:'SELL'});
+            var dueId5=await fbWriteDue(me5, txn5, ts5, customerName5, customerPhone5, total5, credit5, items5, others5, adj5);
+            var fresh5=await ref5.get(); fbCachePrices[String(d.id)]=pp5; return ok(Object.assign(fbMedObj(fresh5.id, fresh5.data()||{}, me5.role), {chargedTotal:total5, autoTotal:autoTotal5, totalAdjustment:adj5, transactionId:txn5, paymentType:credit5.paymentType, paidAmount:credit5.paidAmount, dueAmount:credit5.dueAmount, dueId:dueId5}));
           }
           case 'sellBill': {
             var meB=await fbAuth(d.token); var rawB=d.items||[]; if(!rawB.length) return fail('The bill is empty — add at least one medicine.');
@@ -1917,22 +2044,30 @@ service cloud.firestore {
               if(isNaN(priceB)||priceB<0) return fail('Selling price must be 0 or more for '+String(curB.name||'')+'.');
               var ppDocB=await fbDb.collection('medicine_prices').doc(String(itB.id)).get(); var ppB=ppDocB.exists?Number((ppDocB.data()||{}).purchasePrice)||0:0;
               if(meB.role==='staff' && priceB<ppB) return fail('Sale blocked: Selling price is below the allowed limit.');
-              needB[String(itB.id)]=(needB[String(itB.id)]||0)+qtyB; linesB.push({id:String(itB.id), cur:curB, qty:qtyB, price:priceB});
+              needB[String(itB.id)]=(needB[String(itB.id)]||0)+qtyB; linesB.push({id:String(itB.id), cur:curB, qty:qtyB, price:priceB, pp:ppB});
             }
             for(var bj=0; bj<linesB.length; bj++){ if(needB[linesB[bj].id]>(Number(linesB[bj].cur.stock)||0)) return fail('Not enough stock for '+String(linesB[bj].cur.name||'')+'. Only '+(Number(linesB[bj].cur.stock)||0)+' available.'); }
             var othersB=(d.othersAmount===''||d.othersAmount==null||d.othersAmount===undefined||isNaN(Number(d.othersAmount)))?0:Math.max(0,Math.round(Number(d.othersAmount)*100)/100);
             var customerNameB=String(d.customerName||'').trim(); var customerPhoneB=String(d.customerPhone||'').trim(); if(customerPhoneB && !/^[+0-9\s-]+$/.test(customerPhoneB)) return fail('Customer phone can contain only digits, +, - and spaces.');
             var manualB=null; if(d.manualTotal!==undefined && d.manualTotal!==null && String(d.manualTotal).trim()!==''){ manualB=Number(d.manualTotal); if(!isFinite(manualB)||manualB<0) return fail('Total amount must be 0 or more — or leave it blank for the auto total.'); manualB=Math.round(manualB*100)/100; }
+            var autoGrandPreB=othersB, costB=0; linesB.forEach(function(ln){ autoGrandPreB+=Math.round(ln.qty*ln.price*100)/100; costB+=ln.qty*ln.pp; });
+            autoGrandPreB=Math.round(autoGrandPreB*100)/100; costB=fbRound2(costB);
+            var grandPreB=manualB!==null?manualB:autoGrandPreB;
+            // Staff manual-total guard for the whole bill (atomic:
+            // nothing is sold when this blocks). Others excluded.
+            if(meB.role==='staff' && manualB!==null && fbRound2(grandPreB-othersB) < costB) return fail('Sale blocked: Total amount is below the allowed limit.');
+            var creditB=fbCreditParse(d, grandPreB, customerNameB); if(creditB.error) return fail(creditB.error);
             var txnB=fbTxnId(), tsB=new Date().toISOString(), grandB=othersB, itemsB=[];
             // Apply stock updates sequentially (aggregated duplicates handled by re-reading)
             var applied={};
             for(var bk=0; bk<linesB.length; bk++){ var lnB=linesB[bk]; var refBk=fbDb.collection('medicines').doc(lnB.id); var freshBk=await refBk.get(); var curBk=freshBk.data()||{};
               await refBk.update({stock:(Number(curBk.stock)||0)-lnB.qty, sold:(Number(curBk.sold!=null?curBk.sold:curBk.totalSold)||0)+lnB.qty, updatedAt:tsB});
-              var lineTotB=Math.round(lnB.qty*lnB.price*100)/100; grandB+=lineTotB; itemsB.push({medicineId:lnB.id, medicineName:String(lnB.cur.name||''), quantity:lnB.qty, unitPrice:lnB.price, lineTotal:lineTotB}); }
+              var lineTotB=Math.round(lnB.qty*lnB.price*100)/100; grandB+=lineTotB; itemsB.push({medicineId:lnB.id, medicineName:String(lnB.cur.name||''), company:String(lnB.cur.company||''), quantity:lnB.qty, unitPrice:lnB.price, lineTotal:lineTotB}); }
             grandB=Math.round(grandB*100)/100;
             var autoGrandB=grandB; if(manualB!==null) grandB=manualB; var adjB=Math.round((grandB-autoGrandB)*100)/100;
-            await fbWriteTx({transactionId:txnB, timestamp:tsB, type:'sale', userName:meB.username, userRole:meB.role, customerName:customerNameB, customerPhone:customerPhoneB, items:itemsB, othersAmount:othersB, othersRefund:0, autoTotal:autoGrandB, totalAdjustment:adjB, discountAmount:adjB<0?-adjB:0, netTotal:grandB, actionLabel:'SELL'});
-            return ok({transactionId:txnB, timestamp:tsB, items:itemsB, othersAmount:othersB, customerName:customerNameB, customerPhone:customerPhoneB, total:grandB, autoTotal:autoGrandB, totalAdjustment:adjB});
+            await fbWriteTx({transactionId:txnB, timestamp:tsB, type:'sale', userName:meB.username, userRole:meB.role, customerName:customerNameB, customerPhone:customerPhoneB, items:itemsB, othersAmount:othersB, othersRefund:0, autoTotal:autoGrandB, totalAdjustment:adjB, discountAmount:adjB<0?-adjB:0, netTotal:grandB, paymentType:creditB.paymentType, paidAmount:creditB.paidAmount, dueAmount:creditB.dueAmount, actionLabel:'SELL'});
+            var dueIdB=await fbWriteDue(meB, txnB, tsB, customerNameB, customerPhoneB, grandB, creditB, itemsB, othersB, adjB);
+            return ok({transactionId:txnB, timestamp:tsB, items:itemsB, othersAmount:othersB, customerName:customerNameB, customerPhone:customerPhoneB, total:grandB, autoTotal:autoGrandB, totalAdjustment:adjB, paymentType:creditB.paymentType, paidAmount:creditB.paidAmount, dueAmount:creditB.dueAmount, dueId:dueIdB});
           }
           case 'return': case 'returnMedicine': {
             var meR=await fbAuth(d.token); var refR=fbDb.collection('medicines').doc(String(d.id)); var docR=await refR.get(); if(!docR.exists) return fail('Medicine not found.');
@@ -1962,6 +2097,59 @@ service cloud.firestore {
             await fbWriteTx({transactionId:fbTxnId(), type:'edit', userName:meE.username, userRole:meE.role, items:[{medicineId:String(d.id), medicineName:nameE, quantity:0, unitPrice:0, lineTotal:0}], othersAmount:0, netTotal:0, actionLabel:'Edited Medicine'});
             var freshE=await refE.get(); return ok(fbMedObj(freshE.id, freshE.data()||{}, meE.role));
           }
+          case 'payDue': {
+            var meP=await fbAuth(d.token);
+            var dueRefP=fbDb.collection('dues').doc(String(d.dueId||''));
+            var amtP=Number(d.amount);
+            if(!isFinite(amtP)||amtP<=0) return fail('Payment amount must be more than 0.');
+            amtP=fbRound2(amtP);
+            var tsP=new Date().toISOString(); var resultP=null;
+            await fbDb.runTransaction(async function(t){
+              var docP=await t.get(dueRefP);
+              if(!docP.exists) throw new Error('Due entry not found.');
+              var curP=docP.data()||{};
+              var remainingP=fbRound2(curP.dueAmount);
+              if(remainingP<=0) throw new Error('This due is already fully paid.');
+              if(amtP>remainingP) throw new Error('Payment is more than the remaining due ('+remainingP+').');
+              var paidP=fbRound2((Number(curP.paidAmount)||0)+amtP);
+              var dueP=fbRound2(remainingP-amtP);
+              var paymentsP=Array.isArray(curP.payments)?curP.payments.slice():[];
+              paymentsP.push({amount:amtP, timestamp:tsP, byName:meP.displayName||meP.username, byUsername:meP.username, byRole:meP.role});
+              var updP={paidAmount:paidP, dueAmount:dueP, status:fbDueStatus(curP.totalAmount, paidP, dueP), payments:paymentsP, updatedAt:tsP};
+              t.update(dueRefP, updP);
+              resultP=Object.assign({}, curP, updP, {id:dueRefP.id});
+            });
+            // Cash-basis Due accounting: this payment counts in
+            // the Dashboard total on the day it is received. When
+            // it fully pays the due, the payment record also
+            // carries the item detail (selling prices only) so
+            // the products enter that month's product-wise
+            // breakdown and units — only then, never before.
+            var isFinalP=fbRound2(resultP.dueAmount)<=0;
+            var detailItemsP=[], detailOthersP=0, detailAdjP=0;
+            if(isFinalP){
+              var mapDetailP=function(arr){ return (arr||[]).map(function(it){ return {medicineId:String(it.medicineId||''), medicineName:String(it.medicineName||''), company:String(it.company||''), quantity:Number(it.quantity)||0, unitPrice:it.unitPrice!=null?fbRound2(it.unitPrice):null, lineTotal:it.lineTotal!=null?fbRound2(it.lineTotal):(it.unitPrice!=null?fbRound2((Number(it.quantity)||0)*(Number(it.unitPrice)||0)):null)}; }); };
+              detailItemsP=mapDetailP(resultP.items);
+              detailOthersP=fbRound2(resultP.othersAmount||0);
+              detailAdjP=fbRound2(resultP.totalAdjustment||0);
+              var lacksPriceP=!detailItemsP.length || detailItemsP.some(function(it){ return it.unitPrice==null; });
+              if(lacksPriceP && resultP.transactionId){
+                // Older due: items summary has no prices — recover
+                // them from the original sale transaction.
+                try{
+                  var origSnapP=await fbDb.collection('transactions').where('transactionId','==',String(resultP.transactionId)).limit(1).get();
+                  if(!origSnapP.empty){ var origP=origSnapP.docs[0].data()||{};
+                    if(Array.isArray(origP.items) && origP.items.length) detailItemsP=mapDetailP(origP.items);
+                    detailOthersP=fbRound2(origP.othersAmount||0);
+                    if(origP.totalAdjustment!=null) detailAdjP=fbRound2(origP.totalAdjustment);
+                  }
+                }catch(eP){ /* detail stays name+qty; totals unaffected */ }
+              }
+            }
+            await fbWriteTx({transactionId:fbTxnId(), timestamp:tsP, type:'due_payment', userName:meP.username, userRole:meP.role, customerName:String(resultP.customerName||''), customerPhone:String(resultP.customerPhone||''), items:[], dueItems:detailItemsP, dueOthersAmount:detailOthersP, dueAdjustment:detailAdjP, dueFullyPaid:isFinalP, remainingDue:fbRound2(resultP.dueAmount), dueTotalAmount:fbRound2(resultP.totalAmount), othersAmount:0, othersRefund:0, netTotal:amtP, duePaymentAmount:amtP, dueId:dueRefP.id, relatedTransactionId:String(resultP.transactionId||''), paymentType:'due_payment', actionLabel:'DUE_PAYMENT'});
+            resultP.dueFullyPaid=isFinalP;
+            return ok(resultP);
+          }
           case 'getDashboard': {
             var meDa=await fbAuth(d.token); if(meDa.role!=='owner') return fail('Only owners can view the dashboard.');
             var pricesDa=await fbGetPricesMap(); var medsDa=await fbGetAllMedicines(); var byIdDa={}; medsDa.forEach(function(mm){ byIdDa[mm.__id]=mm; });
@@ -1973,14 +2161,89 @@ service cloud.firestore {
             // one monthStr-filtered query covers both the Daily and
             // Monthly views. No full-history read, no listener.
             var txSnap=await fbDb.collection('transactions').where('monthStr','==',monthKey).get(); var allTx=txSnap.docs.map(function(doc){ return doc.data()||{}; });
+            // Cash-basis Due: a due sale counts only its Paid now
+            // amount on the sale day; each due payment counts on
+            // its payment day; products/units/Others/adjustment
+            // enter the breakdown only in the month the due is
+            // fully paid. Dues are read here so historical final
+            // payments (recorded before this build, without item
+            // detail) can still be recognised and resolved.
+            var duesByIdDa={}, duesByTxDa={};
+            try{ var duesSnapDa=await fbDb.collection('dues').get(); duesSnapDa.docs.forEach(function(doc){ var dd=doc.data()||{}; dd.id=doc.id; duesByIdDa[doc.id]=dd; if(dd.transactionId) duesByTxDa[String(dd.transactionId)]=dd; }); }catch(eDa){ /* dues unreadable: totals still compute */ }
+            var txByIdDa={}; allTx.forEach(function(tx){ if(tx.transactionId) txByIdDa[String(tx.transactionId)]=tx; });
+            function findDueDa(tx){ return (tx.dueId && duesByIdDa[String(tx.dueId)]) || (tx.relatedTransactionId && duesByTxDa[String(tx.relatedTransactionId)]) || null; }
+            function isFinalDuePayDa(tx){
+              if(tx.dueFullyPaid===true) return true;
+              if(tx.dueFullyPaid===false) return false;
+              var due=findDueDa(tx); if(!due) return false;
+              if(fbRound2(due.dueAmount)>0) return false;
+              var pays=Array.isArray(due.payments)?due.payments:[]; if(!pays.length) return false;
+              var last=pays[pays.length-1]||{};
+              if(last.timestamp && tx.timestamp && String(last.timestamp)===String(tx.timestamp)) return true;
+              var amt=fbRound2(tx.duePaymentAmount!=null?tx.duePaymentAmount:tx.netTotal);
+              return fbRound2(last.amount)===amt && String(last.timestamp||'').substring(0,10)===String(tx.dateStr||String(tx.timestamp||'').substring(0,10));
+            }
+            function mapDueItemsDa(arr){ return (arr||[]).map(function(it){ return {medicineId:String(it.medicineId||''), medicineName:String(it.medicineName||''), company:String(it.company||''), quantity:Number(it.quantity)||0, unitPrice:it.unitPrice!=null?fbRound2(it.unitPrice):null, lineTotal:it.lineTotal!=null?fbRound2(it.lineTotal):(it.unitPrice!=null?fbRound2((Number(it.quantity)||0)*(Number(it.unitPrice)||0)):null)}; }); }
+            // Pre-fetch original sale transactions for historical
+            // final payments whose detail lacks selling prices.
+            var origTxDa={};
+            for(var fi=0; fi<allTx.length; fi++){ var ftx=allTx[fi];
+              var ftype=String(ftx.type||ftx.actionLabel||'').toLowerCase();
+              if(!(ftype==='due_payment'||ftx.actionLabel==='DUE_PAYMENT')) continue;
+              if(!isFinalDuePayDa(ftx)) continue;
+              var fItems=Array.isArray(ftx.dueItems)?ftx.dueItems:[];
+              var fDue=findDueDa(ftx);
+              if(!fItems.length && fDue) fItems=Array.isArray(fDue.items)?fDue.items:[];
+              var fLacks=!fItems.length || fItems.some(function(it){ return it.unitPrice==null; });
+              var relId=String(ftx.relatedTransactionId||(fDue&&fDue.transactionId)||'');
+              if(fLacks && relId && !txByIdDa[relId] && !origTxDa[relId]){
+                try{ var oSnap=await fbDb.collection('transactions').where('transactionId','==',relId).limit(1).get(); if(!oSnap.empty) origTxDa[relId]=oSnap.docs[0].data()||{}; }catch(eO){ /* leave unresolved */ }
+              }
+            }
+            function dueFinalDetailDa(tx){
+              var due=findDueDa(tx);
+              var items=Array.isArray(tx.dueItems)&&tx.dueItems.length?mapDueItemsDa(tx.dueItems):[];
+              var others=tx.dueOthersAmount!=null?fbRound2(tx.dueOthersAmount):null;
+              var adj=tx.dueAdjustment!=null?fbRound2(tx.dueAdjustment):null;
+              if(!items.length && due && Array.isArray(due.items) && due.items.length) items=mapDueItemsDa(due.items);
+              if(others===null && due && due.othersAmount!=null) others=fbRound2(due.othersAmount);
+              if(adj===null && due && due.totalAdjustment!=null) adj=fbRound2(due.totalAdjustment);
+              var lacks=!items.length || items.some(function(it){ return it.unitPrice==null; });
+              var relId=String(tx.relatedTransactionId||(due&&due.transactionId)||'');
+              var orig=relId?(txByIdDa[relId]||origTxDa[relId]):null;
+              if(lacks && orig){
+                if(Array.isArray(orig.items) && orig.items.length) items=mapDueItemsDa(orig.items);
+                if(others===null) others=fbRound2(orig.othersAmount||0);
+                if(adj===null && orig.totalAdjustment!=null) adj=fbRound2(orig.totalAdjustment);
+              }
+              return {items:items, othersAmount:others||0, totalAdjustment:adj||0};
+            }
             var mStart=monthKey+'-01', mEnd=monthKey+'-'+p2(lastDay); var MN=['January','February','March','April','May','June','July','August','September','October','November','December']; var mLabel=MN[sM-1]+' '+sY;
-            var totAmt=0,totUnits=0,totOthers=0,totRefund=0,totRetAmt=0,totRetUnits=0,totAdj=0, monAmt=0,monUnits=0,monOthers=0,monRefund=0,monRetAmt=0,monRetUnits=0,monAdj=0;
+            var totAmt=0,totUnits=0,totOthers=0,totRefund=0,totRetAmt=0,totRetUnits=0,totAdj=0, monAmt=0,monUnits=0,monOthers=0,monRefund=0,monRetAmt=0,monRetUnits=0,monAdj=0, totDueCollected=0, monDueCollected=0;
             var dayKeys={}, monKeys={}, txBoxes=[], groupsM={}, orderM=[];
-            function grpM(it, unit){ var gk=it.medicineId?('id:'+it.medicineId):('name:'+String(it.medicineName||'').toLowerCase()); if(!groupsM[gk]){ var md=byIdDa[it.medicineId]||null; groupsM[gk]={medicineId:it.medicineId||'', medicineName:it.medicineName||'', company:md?String(md.company||''):'' , quantity:0,totalValue:0,unitPrice:unit,soldQuantity:0,soldValue:0,returnedQuantity:0,returnedValue:0,othersRefund:0}; orderM.push(gk);} return groupsM[gk]; }
+            function grpM(it, unit){ var gk=it.medicineId?('id:'+it.medicineId):('name:'+String(it.medicineName||'').toLowerCase()); if(!groupsM[gk]){ var md=byIdDa[it.medicineId]||null; groupsM[gk]={medicineId:it.medicineId||'', medicineName:it.medicineName||'', company:it.company?String(it.company):(md?String(md.company||''):'') , quantity:0,totalValue:0,unitPrice:unit,soldQuantity:0,soldValue:0,returnedQuantity:0,returnedValue:0,othersRefund:0}; orderM.push(gk);} return groupsM[gk]; }
             allTx.forEach(function(tx){
-              var type=String(tx.type||tx.actionLabel||'').toLowerCase(); var isSell=type==='sale'||tx.actionLabel==='SELL'; var isRet=type==='return'||tx.actionLabel==='Return';
-              if(!isSell && !isRet) return;
+              var type=String(tx.type||tx.actionLabel||'').toLowerCase(); var isSell=type==='sale'||tx.actionLabel==='SELL'; var isRet=type==='return'||tx.actionLabel==='Return'; var isDuePay=type==='due_payment'||tx.actionLabel==='DUE_PAYMENT';
+              if(!isSell && !isRet && !isDuePay) return;
               var ts=tx.timestamp||''; var dkey=tx.dateStr||fbDateStr(new Date(ts)); var inMonth=dkey>=mStart && dkey<=mEnd; var inDay=dkey===dateKey; if(!inMonth && !inDay) return;
+              if(isDuePay){
+                // Cash-basis Due: the amount received counts in
+                // that day's / month's Total Sales Amount. Only
+                // the FINAL payment also brings the products,
+                // units, Others and adjustment into the monthly
+                // breakdown (and that day's units).
+                var dueAmtTx=fbRound2(tx.duePaymentAmount!=null?tx.duePaymentAmount:tx.netTotal);
+                var isFinalTx=isFinalDuePayDa(tx);
+                var finalDetail=isFinalTx?dueFinalDetailDa(tx):{items:[], othersAmount:0, totalAdjustment:0};
+                var finalUnits=0; finalDetail.items.forEach(function(it){ finalUnits+=Number(it.quantity)||0; });
+                if(inMonth){ monAmt+=dueAmtTx; monDueCollected+=dueAmtTx; monKeys[String(tx.transactionId||Math.random())]=true;
+                  if(isFinalTx){ monUnits+=finalUnits; monOthers+=finalDetail.othersAmount; monAdj+=finalDetail.totalAdjustment;
+                    finalDetail.items.forEach(function(it){ var gf=grpM(it, Number(it.unitPrice)||0); var lvf=it.lineTotal!=null?Number(it.lineTotal):(Number(it.quantity)||0)*(Number(it.unitPrice)||0); gf.soldQuantity+=Number(it.quantity)||0; gf.soldValue+=lvf; gf.quantity+=Number(it.quantity)||0; gf.totalValue+=lvf; }); } }
+                if(inDay){ totAmt+=dueAmtTx; totDueCollected+=dueAmtTx; dayKeys[String(tx.transactionId||Math.random())]=true;
+                  if(isFinalTx) totUnits+=finalUnits;
+                  txBoxes.push({transactionId:String(tx.transactionId||''), timestamp:ts, username:String(tx.userName||tx.username||''), sellerName:dispDa[String(tx.userName||tx.username||'').toLowerCase()]||String(tx.userName||''), role:String(tx.userRole||tx.role||''), customerName:String(tx.customerName||''), customerPhone:String(tx.customerPhone||''), type:'due_payment', items:finalDetail.items, othersAmount:finalDetail.othersAmount, othersRefund:0, totalAdjustment:finalDetail.totalAdjustment, paymentType:'due_payment', duePaymentAmount:dueAmtTx, dueFullyPaid:isFinalTx, remainingDue:tx.remainingDue!=null?fbRound2(tx.remainingDue):null, total:dueAmtTx, countedAmount:dueAmtTx}); }
+                return;
+              }
               var items=Array.isArray(tx.items)?tx.items:[]; var others=Number(tx.othersAmount)||0; var oRefund=Number(tx.othersRefund!=null?tx.othersRefund:(isRet?others:0))||0;
               if(isRet){
                 var rUnits=0, rVal=0; items.forEach(function(it){ rUnits+=Number(it.quantity)||0; rVal+=Number(it.lineTotal!=null?it.lineTotal:(Number(it.quantity)||0)*(Number(it.unitPrice)||0)); });
@@ -1991,9 +2254,12 @@ service cloud.firestore {
               }
               var sUnits=0, sVal=0; items.forEach(function(it){ sUnits+=Number(it.quantity)||0; sVal+=Number(it.lineTotal!=null?it.lineTotal:(Number(it.quantity)||0)*(Number(it.unitPrice)||0)); });
               var adjTx=tx.totalAdjustment!=null?(Number(tx.totalAdjustment)||0):(tx.netTotal!=null&&!isNaN(Number(tx.netTotal))?Math.round((Number(tx.netTotal)-(sVal+others))*100)/100:0);
-              if(inMonth){ monAmt+=sVal+others+adjTx; monAdj+=adjTx; monOthers+=others; monUnits+=sUnits; monKeys[String(tx.transactionId||Math.random())]=true; items.forEach(function(it){ var g2=grpM(it, Number(it.unitPrice)||0); var lv2=Number(it.lineTotal!=null?it.lineTotal:(Number(it.quantity)||0)*(Number(it.unitPrice)||0)); g2.soldQuantity+=Number(it.quantity)||0; g2.soldValue+=lv2; g2.quantity+=Number(it.quantity)||0; g2.totalValue+=lv2; }); }
-              if(inDay){ totAmt+=sVal+others+adjTx; totAdj+=adjTx; totOthers+=others; totUnits+=sUnits; dayKeys[String(tx.transactionId||Math.random())]=true;
-                txBoxes.push({transactionId:String(tx.transactionId||''), timestamp:ts, username:String(tx.userName||tx.username||''), sellerName:dispDa[String(tx.userName||tx.username||'').toLowerCase()]||String(tx.userName||''), role:String(tx.userRole||tx.role||''), customerName:String(tx.customerName||''), customerPhone:String(tx.customerPhone||''), type:'sale', items:items.map(function(it){ return {medicineId:it.medicineId||'', medicineName:it.medicineName||'', quantity:Number(it.quantity)||0, unitPrice:Number(it.unitPrice)||0, lineTotal:Math.round(Number(it.lineTotal!=null?it.lineTotal:(Number(it.quantity)||0)*(Number(it.unitPrice)||0))*100)/100}; }), othersAmount:others, othersRefund:0, autoTotal:Math.round((sVal+others)*100)/100, totalAdjustment:adjTx, total:sVal+others+adjTx}); }
+              var isDueSale=String(tx.paymentType||'')==='due';
+              var countedTx=isDueSale?fbRound2(tx.paidAmount||0):(sVal+others+adjTx);
+              if(inMonth){ monAmt+=countedTx; monKeys[String(tx.transactionId||Math.random())]=true;
+                if(!isDueSale){ monAdj+=adjTx; monOthers+=others; monUnits+=sUnits; items.forEach(function(it){ var g2=grpM(it, Number(it.unitPrice)||0); var lv2=Number(it.lineTotal!=null?it.lineTotal:(Number(it.quantity)||0)*(Number(it.unitPrice)||0)); g2.soldQuantity+=Number(it.quantity)||0; g2.soldValue+=lv2; g2.quantity+=Number(it.quantity)||0; g2.totalValue+=lv2; }); } }
+              if(inDay){ totAmt+=countedTx; if(!isDueSale){ totAdj+=adjTx; totOthers+=others; totUnits+=sUnits; } dayKeys[String(tx.transactionId||Math.random())]=true;
+                txBoxes.push({transactionId:String(tx.transactionId||''), timestamp:ts, username:String(tx.userName||tx.username||''), sellerName:dispDa[String(tx.userName||tx.username||'').toLowerCase()]||String(tx.userName||''), role:String(tx.userRole||tx.role||''), customerName:String(tx.customerName||''), customerPhone:String(tx.customerPhone||''), type:'sale', items:items.map(function(it){ return {medicineId:it.medicineId||'', medicineName:it.medicineName||'', quantity:Number(it.quantity)||0, unitPrice:Number(it.unitPrice)||0, lineTotal:Math.round(Number(it.lineTotal!=null?it.lineTotal:(Number(it.quantity)||0)*(Number(it.unitPrice)||0))*100)/100}; }), othersAmount:others, othersRefund:0, autoTotal:Math.round((sVal+others)*100)/100, totalAdjustment:adjTx, paymentType:String(tx.paymentType||'cash'), paidAmount:tx.paidAmount!=null?Number(tx.paidAmount):null, dueAmount:Number(tx.dueAmount)||0, grandTotal:sVal+others+adjTx, countedAmount:countedTx, total:countedTx}); }
             });
             txBoxes.sort(function(a,b){ return new Date(b.timestamp).getTime()-new Date(a.timestamp).getTime(); });
             txBoxes.forEach(function(tx){ tx.total=Math.round(tx.total*100)/100; tx.othersAmount=Math.round(tx.othersAmount*100)/100; tx.othersRefund=Math.round(tx.othersRefund*100)/100; });
@@ -2001,7 +2267,7 @@ service cloud.firestore {
             monthlyItems.forEach(function(it){ it.totalValue=Math.round(it.totalValue*100)/100; it.soldValue=Math.round(it.soldValue*100)/100; it.returnedValue=Math.round(it.returnedValue*100)/100; it.othersRefund=Math.round(it.othersRefund*100)/100; });
             var netOthers=Math.round((totOthers-totRefund)*100)/100, netMonOthers=Math.round((monOthers-monRefund)*100)/100;
             totAmt=Math.round(totAmt*100)/100; monAmt=Math.round(monAmt*100)/100;
-            return ok({date:dateKey, totalSalesAmount:totAmt, totalUnitsSold:totUnits, totalTransactions:Object.keys(dayKeys).length, totalOthersAmount:netOthers, othersAmount:netOthers, totalSellOthersAmount:Math.round(totOthers*100)/100, totalOthersRefund:Math.round(totRefund*100)/100, othersRefund:Math.round(totRefund*100)/100, totalReturnsAmount:Math.round(totRetAmt*100)/100, totalReturnedUnits:totRetUnits, month:monthKey, monthLabel:mLabel, monthStart:mStart, monthEnd:mEnd, monthlyTotalSalesAmount:monAmt, monthlyTotalUnitsSold:monUnits, monthlyTotalTransactions:Object.keys(monKeys).length, monthlyTotalOthersAmount:netMonOthers, monthlyTotalAdjustment:Math.round(monAdj*100)/100, totalAdjustment:Math.round(totAdj*100)/100, monthlyTotalSellOthersAmount:Math.round(monOthers*100)/100, monthlyTotalOthersRefund:Math.round(monRefund*100)/100, monthlyTotalReturnsAmount:Math.round(monRetAmt*100)/100, monthlyTotalReturnedUnits:monRetUnits, monthly:{month:monthKey, monthLabel:mLabel, startDate:mStart, endDate:mEnd, totalSalesAmount:monAmt, totalUnitsSold:monUnits, totalTransactions:Object.keys(monKeys).length, totalOthersAmount:netMonOthers, othersAmount:netMonOthers, totalAdjustment:Math.round(monAdj*100)/100, totalSellOthersAmount:Math.round(monOthers*100)/100, totalOthersRefund:Math.round(monRefund*100)/100, othersRefund:Math.round(monRefund*100)/100, totalReturnsAmount:Math.round(monRetAmt*100)/100, totalReturnedUnits:monRetUnits, items:monthlyItems}, items:monthlyItems, monthlyItems:monthlyItems, transactions:txBoxes});
+            return ok({date:dateKey, totalSalesAmount:totAmt, totalUnitsSold:totUnits, totalTransactions:Object.keys(dayKeys).length, totalOthersAmount:netOthers, othersAmount:netOthers, totalSellOthersAmount:Math.round(totOthers*100)/100, totalOthersRefund:Math.round(totRefund*100)/100, othersRefund:Math.round(totRefund*100)/100, totalReturnsAmount:Math.round(totRetAmt*100)/100, totalReturnedUnits:totRetUnits, month:monthKey, monthLabel:mLabel, monthStart:mStart, monthEnd:mEnd, monthlyTotalSalesAmount:monAmt, monthlyTotalUnitsSold:monUnits, monthlyTotalTransactions:Object.keys(monKeys).length, monthlyTotalOthersAmount:netMonOthers, monthlyTotalAdjustment:Math.round(monAdj*100)/100, totalAdjustment:Math.round(totAdj*100)/100, monthlyTotalSellOthersAmount:Math.round(monOthers*100)/100, monthlyTotalOthersRefund:Math.round(monRefund*100)/100, monthlyTotalReturnsAmount:Math.round(monRetAmt*100)/100, monthlyTotalReturnedUnits:monRetUnits, totalDueCollected:fbRound2(totDueCollected), monthlyDueCollected:fbRound2(monDueCollected), monthly:{month:monthKey, monthLabel:mLabel, startDate:mStart, endDate:mEnd, totalSalesAmount:monAmt, totalUnitsSold:monUnits, totalTransactions:Object.keys(monKeys).length, totalOthersAmount:netMonOthers, othersAmount:netMonOthers, totalAdjustment:Math.round(monAdj*100)/100, totalSellOthersAmount:Math.round(monOthers*100)/100, totalOthersRefund:Math.round(monRefund*100)/100, othersRefund:Math.round(monRefund*100)/100, totalReturnsAmount:Math.round(monRetAmt*100)/100, totalReturnedUnits:monRetUnits, dueCollected:fbRound2(monDueCollected), items:monthlyItems}, items:monthlyItems, monthlyItems:monthlyItems, transactions:txBoxes});
           }
           case 'getLogs': {
             await fbAuth(d.token); var limit=Math.min(200,Math.max(1,Number(d.limit)||50));
@@ -2013,14 +2279,14 @@ service cloud.firestore {
             var outL=[];
             txs.forEach(function(tx){
               var type=String(tx.type||'').toLowerCase(); var label=String(tx.actionLabel||'');
-              var actionMap={sale:'SELL', return:'Return', add_stock:'ADD_STOCK', edit:'Edited Medicine', delete:'Deleted Medicine'};
+              var actionMap={sale:'SELL', return:'Return', add_stock:'ADD_STOCK', edit:'Edited Medicine', delete:'Deleted Medicine', due_payment:'DUE_PAYMENT'};
               var act=label||actionMap[type]||type;
               var items=Array.isArray(tx.items)&&tx.items.length?tx.items:[{medicineName:'', quantity:0}];
               var itemsSumL=0; items.forEach(function(it2){ itemsSumL+=Number(it2.lineTotal!=null?it2.lineTotal:(Number(it2.quantity)||0)*(Number(it2.unitPrice)||0))||0; });
               var autoL=Math.round((itemsSumL+(type==='sale'?(Number(tx.othersAmount)||0):0))*100)/100;
               var adjL=type==='sale'?(tx.totalAdjustment!=null?(Number(tx.totalAdjustment)||0):(tx.netTotal!=null&&!isNaN(Number(tx.netTotal))?Math.round((Number(tx.netTotal)-autoL)*100)/100:0)):0;
               items.forEach(function(it, idx){
-                outL.push({timestamp:tx.timestamp||'', username:String(tx.userName||tx.username||''), role:String(tx.userRole||tx.role||''), action:act, medicineName:String(it.medicineName||''), quantity:Number(it.quantity)||0, details: type==='sale' ? ('Sale recorded · Selling price ৳'+(Number(it.unitPrice)||0)+' · Total ৳'+(Number(it.lineTotal)||0)+(idx===0 && Number(tx.othersAmount)>0 ? ' · Others ৳'+tx.othersAmount : '')+(idx===0 && adjL!==0 ? ' · Discount / Adjustment ৳'+adjL+' · Charged Total ৳'+(tx.netTotal!=null?Number(tx.netTotal):Math.round((autoL+adjL)*100)/100) : '')) : type==='return' ? ('Return recorded · Refund price ৳'+(Number(it.unitPrice)||0)+' · Refund ৳'+(Number(it.lineTotal)||0)+(idx===0 && Number(tx.othersRefund)>0 ? ' · Others Refund ৳'+tx.othersRefund : '')) : act, medicineId:String(it.medicineId||''), unitSellingPrice:Number(it.unitPrice)||0, actualSellingPrice:Number(it.unitPrice)||0, othersAmount: idx===0?(Number(tx.othersAmount)||0):0, othersRefund: idx===0?(Number(tx.othersRefund)||0):0, transactionId:String(tx.transactionId||''), customerName:String(tx.customerName||''), customerPhone:String(tx.customerPhone||''), totalAdjustment:idx===0?adjL:0, autoTotal:idx===0?autoL:0, netTotal:idx===0?(tx.netTotal!=null?Number(tx.netTotal):Math.round((autoL+adjL)*100)/100):0});
+                outL.push({timestamp:tx.timestamp||'', username:String(tx.userName||tx.username||''), role:String(tx.userRole||tx.role||''), action:act, paymentType:String(tx.paymentType||''), paidAmount:tx.paidAmount!=null?Number(tx.paidAmount):null, dueAmount:Number(tx.dueAmount)||0, duePaymentAmount:Number(tx.duePaymentAmount)||0, dueFullyPaid:tx.dueFullyPaid===true, medicineName:String(it.medicineName||''), quantity:Number(it.quantity)||0, details: type==='due_payment' ? ('Due payment received · ৳'+(Number(tx.duePaymentAmount!=null?tx.duePaymentAmount:tx.netTotal)||0)+(tx.dueFullyPaid===true ? ' · Due fully paid' : '')+(tx.customerName ? ' · Customer: '+tx.customerName : '')) : type==='sale' ? ('Sale recorded · Selling price ৳'+(Number(it.unitPrice)||0)+' · Total ৳'+(Number(it.lineTotal)||0)+(idx===0 && Number(tx.othersAmount)>0 ? ' · Others ৳'+tx.othersAmount : '')+(idx===0 && adjL!==0 ? ' · Discount / Adjustment ৳'+adjL+' · Charged Total ৳'+(tx.netTotal!=null?Number(tx.netTotal):Math.round((autoL+adjL)*100)/100) : '')+(idx===0 && tx.paymentType==='due' ? ' · credit · Paid now ৳'+(Number(tx.paidAmount)||0)+' · Due ৳'+(Number(tx.dueAmount)||0) : '')) : type==='return' ? ('Return recorded · Refund price ৳'+(Number(it.unitPrice)||0)+' · Refund ৳'+(Number(it.lineTotal)||0)+(idx===0 && Number(tx.othersRefund)>0 ? ' · Others Refund ৳'+tx.othersRefund : '')) : act, medicineId:String(it.medicineId||''), unitSellingPrice:Number(it.unitPrice)||0, actualSellingPrice:Number(it.unitPrice)||0, othersAmount: idx===0?(Number(tx.othersAmount)||0):0, othersRefund: idx===0?(Number(tx.othersRefund)||0):0, transactionId:String(tx.transactionId||''), customerName:String(tx.customerName||''), customerPhone:String(tx.customerPhone||''), totalAdjustment:idx===0?adjL:0, autoTotal:idx===0?autoL:0, netTotal:idx===0?(tx.netTotal!=null?Number(tx.netTotal):Math.round((autoL+adjL)*100)/100):0});
               });
             });
             return ok(outL.slice(0,limit));
@@ -2168,11 +2434,11 @@ service cloud.firestore {
        ============================================================ */
     var medicines = [];       // latest list (already role-filtered by the API)
     var currentMed = null;    // medicine shown in the detail sheet
-    var activeFilter = 'all'; // home list filter: 'all' | 'low' | 'out'
+    var activeFilter = 'all'; // home list filter: 'all' | 'in' | 'low' | 'out'
     var currentScreen = 'home';
     var returnScreen = 'login'; // where the setup guide's back button goes
 
-    var SCREENS = ['home', 'add', 'dashboard', 'logs', 'settings', 'users'];
+    var SCREENS = ['home', 'add', 'dashboard', 'dues', 'logs', 'settings', 'users'];
     function showScreen(name) {
       // Dashboard is owner-only: staff are bounced back home
       // even if they somehow trigger this screen.
@@ -2191,6 +2457,7 @@ service cloud.firestore {
         b.classList.toggle('active', b.getAttribute('data-nav') === name);
       });
       window.scrollTo(0, 0);
+      if (name === 'dues') { startDuesListener(); renderDues(); }
       if (name === 'logs') loadLogs();
       if (name === 'dashboard') loadDashboard();
       if (name === 'settings') renderSettings();
@@ -2228,6 +2495,7 @@ service cloud.firestore {
       var dashBtn = $('nav-dashboard');
       if (dashBtn) dashBtn.hidden = !(session && session.role === 'owner');
       buildRoleForms();
+      startDuesListener();
       showScreen('home');
       loadMedicines('');
     }
@@ -2242,6 +2510,10 @@ service cloud.firestore {
       billManualTotal = null;
       billCustomerName = '';
       billCustomerPhone = '';
+      billCredit = false;
+      billPaidNow = 0;
+      stopDuesListener();
+      dues = [];
       updateBillBar();
       closeBill();
       closeReceipt();
@@ -2298,10 +2570,12 @@ service cloud.firestore {
       var q = $('search-input').value.trim().toLowerCase();
       var wrap = $('med-results');
       var total = medicines.length;
+      var inStock = medicines.filter(function (m) { return m.stock > 0; }).length;
       var low = medicines.filter(function (m) { return m.stock > 0 && m.stock <= LOW_STOCK; }).length;
       var out = medicines.filter(function (m) { return m.stock <= 0; }).length;
       $('stats-row').innerHTML =
         '<button type="button" class="stat-chip' + (activeFilter === 'all' ? ' active' : '') + '" data-filter="all" aria-pressed="' + (activeFilter === 'all') + '"><b>' + total + '</b> medicines</button>' +
+        '<button type="button" class="stat-chip ok' + (activeFilter === 'in' ? ' active' : '') + '" data-filter="in" aria-pressed="' + (activeFilter === 'in') + '"><b>' + inStock + '</b> in stock</button>' +
         '<button type="button" class="stat-chip warn' + (activeFilter === 'low' ? ' active' : '') + '" data-filter="low" aria-pressed="' + (activeFilter === 'low') + '"><b>' + low + '</b> low stock</button>' +
         '<button type="button" class="stat-chip bad' + (activeFilter === 'out' ? ' active' : '') + '" data-filter="out" aria-pressed="' + (activeFilter === 'out') + '"><b>' + out + '</b> out of stock</button>';
       $('stats-row').querySelectorAll('.stat-chip[data-filter]').forEach(function (chip) {
@@ -2321,6 +2595,7 @@ service cloud.firestore {
       // The active filter pill narrows the list first; the search box
       // then searches within that filtered set.
       var list = sorted.filter(function (m) {
+        if (activeFilter === 'in') return m.stock > 0;
         if (activeFilter === 'low') return m.stock > 0 && m.stock <= LOW_STOCK;
         if (activeFilter === 'out') return m.stock <= 0;
         return true;
@@ -2331,10 +2606,14 @@ service cloud.firestore {
       });
       if (!list.length) {
         if (q) {
-          var scope = activeFilter === 'low' ? ' among low-stock medicines'
+          var scope = activeFilter === 'in' ? ' among in-stock medicines'
+                    : activeFilter === 'low' ? ' among low-stock medicines'
                     : activeFilter === 'out' ? ' among out-of-stock medicines' : '';
           wrap.innerHTML = '<div class="empty-state">' +
             'No match for “' + esc($('search-input').value.trim()) + '”' + scope + '.<br />Try a medicine name or a generic name.</div>';
+        } else if (activeFilter === 'in') {
+          wrap.innerHTML = '<div class="empty-state">' +
+            'No in-stock medicines.<br />Nothing on the shelf has stock right now.</div>';
         } else if (activeFilter === 'out') {
           wrap.innerHTML = '<div class="empty-state">' +
             'No out-of-stock medicines.<br />Everything on the shelf has stock right now.</div>';
@@ -2598,6 +2877,7 @@ service cloud.firestore {
         loadMedicines();
       });
     }
+    var qtyManualTotalActive = false; // true only when the user typed the Total themselves
     function renderQtyForm(kind) {
       var m = currentMed;
       var isOwner = session.role === 'owner';
@@ -2628,7 +2908,7 @@ service cloud.firestore {
         html += '<label class="field"><span>Others / Extra Items (৳) - Optional</span>' +
                 '<input class="input" id="q-others" type="number" min="0" step="any" placeholder="0 — leave blank if none" inputmode="decimal" /></label>' +
                 '<p class="qty-note" style="text-align:left; margin-top:6px">For unlisted / miscellaneous items sold with this medicine. Does not change stock.</p>';
-        html += '<label class="field"><span>Customer Name - Optional</span>' +
+        html += '<label class="field"><span id="q-customer-name-label">Customer Name - Optional</span>' +
                 '<input class="input" id="q-customer-name" type="text" placeholder="Customer name" autocomplete="off" /></label>' +
                 '<label class="field"><span>Customer Phone - Optional</span>' +
                 '<input class="input" id="q-customer-phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="off" inputmode="tel" /></label>';
@@ -2639,7 +2919,17 @@ service cloud.firestore {
                 '<input class="input" id="q-total" type="number" min="0" step="any" inputmode="decimal" /></label>' +
                 '<p class="qty-note" id="q-total-note" style="text-align:left; margin-top:6px">Auto-calculated from quantity × price + Others. You can edit it manually — for example, sell a full box for a round amount.</p>' +
                 '<button class="btn secondary small" type="button" id="q-total-auto" hidden style="margin-top:8px">Reset to auto total</button>' +
-                '<div class="live-total" id="q-live-total" aria-live="polite"></div>';
+                '<div class="live-total" id="q-live-total" aria-live="polite"></div>' +
+                '<div class="credit-box">' +
+                  '<label class="remember-row" for="q-credit"><input type="checkbox" id="q-credit" />' +
+                  '<span>Sell on credit (Due)</span></label>' +
+                  '<div id="q-paid-wrap" hidden>' +
+                    '<label class="field"><span>Paid now (৳)</span>' +
+                    '<input class="input" id="q-paid-now" type="number" min="0" step="any" value="0" inputmode="decimal" /></label>' +
+                    '<div class="due-live" id="q-due-live" aria-live="polite"></div>' +
+                    '<p class="qty-note" style="text-align:left; margin-top:6px">Customer name is required for due. The unpaid part goes to the Due list.</p>' +
+                  '</div>' +
+                '</div>';
       }
       if (isReturn) {
         // Refunded unit price — Return only, for both owner and
@@ -2719,6 +3009,19 @@ service cloud.firestore {
                 (othersNow > 0 ? ' + Others ' + esc(fmtMoney(othersNow)) : '');
             }
           }
+          qtyManualTotalActive = manualTotalActive;
+          // Due live due amount
+          var creditEl = $('q-credit');
+          var dueLiveEl = $('q-due-live');
+          if (creditEl && dueLiveEl) {
+            var chargedNow = manualValid ? manualNow : autoNow;
+            var paidRaw = $('q-paid-now') ? String($('q-paid-now').value || '').trim() : '';
+            var paidNow = paidRaw === '' ? 0 : Number(paidRaw);
+            if (isNaN(chargedNow)) dueLiveEl.innerHTML = '';
+            else if (isNaN(paidNow) || paidNow < 0) dueLiveEl.innerHTML = 'Enter a valid Paid now amount (0 or more).';
+            else if (paidNow > chargedNow) dueLiveEl.innerHTML = 'Paid now cannot be more than the total ' + esc(fmtMoney(chargedNow)) + '.';
+            else dueLiveEl.innerHTML = 'Total <b>' + esc(fmtMoney(chargedNow)) + '</b> · Paid now <b>' + esc(fmtMoney(paidNow)) + '</b> · Due <b>' + esc(fmtMoney(Math.round((chargedNow - paidNow) * 100) / 100)) + '</b>';
+          }
           var resetBtn = $('q-total-auto');
           if (resetBtn) resetBtn.hidden = !(manualTotalActive && manualRaw !== '');
           var noteEl = $('q-total-note');
@@ -2727,11 +3030,18 @@ service cloud.firestore {
             : 'Auto-calculated from quantity × price + Others. You can edit it manually — for example, sell a full box for a round amount.';
           var alertEl = $('q-price-alert');
           if (alertEl) {
-            var below = isOwner && typeof m.purchasePrice !== 'undefined' &&
-                        !isNaN(priceNow) && priceNow < (Number(m.purchasePrice) || 0);
+            var ppNow = Number(m.purchasePrice) || 0;
+            var belowUnit = isOwner && typeof m.purchasePrice !== 'undefined' &&
+                        !isNaN(priceNow) && priceNow < ppNow;
+            var belowManual = isOwner && typeof m.purchasePrice !== 'undefined' && manualValid &&
+                        Math.round((manualNow - othersNow) * 100) / 100 < Math.round(qtyNow * ppNow * 100) / 100;
+            var below = belowUnit || belowManual;
             if (below) {
-              alertEl.textContent = '⚠ Alert: Selling price is below purchase price! Purchase price is ' +
-                fmtMoney(m.purchasePrice) + ' — you can still sell if you choose to.';
+              alertEl.textContent = belowManual && !belowUnit
+                ? '⚠ Alert: Manual total is below the total purchase cost (' + fmtMoney(qtyNow * ppNow) + ')! Purchase price is ' +
+                  fmtMoney(m.purchasePrice) + ' — you can still sell if you choose to.'
+                : '⚠ Alert: Selling price is below purchase price! Purchase price is ' +
+                  fmtMoney(m.purchasePrice) + ' — you can still sell if you choose to.';
               alertEl.classList.add('show');
             } else {
               alertEl.textContent = '';
@@ -2771,6 +3081,15 @@ service cloud.firestore {
         manualTotalActive = String(qTotalEl.value || '').trim() !== '';
         updateLive(false);
       });
+      var qCreditEl = $('q-credit');
+      if (qCreditEl) qCreditEl.addEventListener('change', function () {
+        var wrap = $('q-paid-wrap'); if (wrap) wrap.hidden = !qCreditEl.checked;
+        var lbl = $('q-customer-name-label');
+        if (lbl) lbl.textContent = qCreditEl.checked ? 'Customer Name * (required for due)' : 'Customer Name - Optional';
+        updateLive(false);
+      });
+      var qPaidEl = $('q-paid-now');
+      if (qPaidEl) qPaidEl.addEventListener('input', function () { updateLive(false); });
       var qTotalAutoBtn = $('q-total-auto');
       if (qTotalAutoBtn) qTotalAutoBtn.addEventListener('click', function () {
         manualTotalActive = false;
@@ -2880,13 +3199,42 @@ service cloud.firestore {
       if (kind === 'sell') {
         var totalElS = $('q-total');
         var rawTotal = totalElS ? String(totalElS.value || '').trim() : '';
-        if (rawTotal !== '') {
+        if (rawTotal !== '' && qtyManualTotalActive) {
           manualTotal = Number(rawTotal);
           if (!isFinite(manualTotal) || manualTotal < 0) {
             showFormError('q-error', 'Total amount must be 0 or more — or clear it for the auto total.');
             return;
           }
           manualTotal = Math.round(manualTotal * 100) / 100;
+        }
+      }
+      var isCredit = false, paidNow = 0;
+      if (kind === 'sell') {
+        var creditElS = $('q-credit');
+        isCredit = !!(creditElS && creditElS.checked);
+        if (isCredit) {
+          if (!customerName) {
+            showFormError('q-error', 'Customer name is required for a credit sale.');
+            return;
+          }
+          var paidElS = $('q-paid-now');
+          var rawPaid = paidElS ? String(paidElS.value || '').trim() : '';
+          paidNow = rawPaid === '' ? 0 : Number(rawPaid);
+          var chargedTotalS = manualTotal !== null ? manualTotal
+            : Math.round(((qty * (actualSellingPrice || 0)) + othersAmount) * 100) / 100;
+          if (isNaN(paidNow) || paidNow < 0) {
+            showFormError('q-error', 'Paid now must be 0 or more.');
+            return;
+          }
+          paidNow = Math.round(paidNow * 100) / 100;
+          if (paidNow > chargedTotalS) {
+            showFormError('q-error', 'Paid now cannot be more than the total amount.');
+            return;
+          }
+          if (paidNow >= chargedTotalS) {
+            showFormError('q-error', 'Paid now equals the total — untick Due for a fully paid sale.');
+            return;
+          }
         }
       }
       var payload = { id: m.id, quantity: qty };
@@ -2897,6 +3245,8 @@ service cloud.firestore {
         payload.customerName = customerName;
         payload.customerPhone = customerPhone;
         payload.manualTotal = manualTotal;
+        payload.paymentType = isCredit ? 'due' : 'cash';
+        payload.paidNow = isCredit ? paidNow : null;
       }
       if (kind === 'return') {
         action = 'return';
@@ -2918,7 +3268,7 @@ service cloud.firestore {
         if (!res.ok) { showFormError('q-error', res.error || 'Something went wrong.'); return; }
         currentMed = res.data;
         toast(kind === 'sell'
-          ? 'Sold ' + qty + ' × ' + res.data.name + ' — total ' + fmtMoney(res.data.chargedTotal !== undefined ? res.data.chargedTotal : (manualTotal !== null ? manualTotal : (qty * (actualSellingPrice || 0)) + othersAmount)) + '. Stock now ' + res.data.stock + '.'
+          ? 'Sold ' + qty + ' × ' + res.data.name + ' — total ' + fmtMoney(res.data.chargedTotal !== undefined ? res.data.chargedTotal : (manualTotal !== null ? manualTotal : (qty * (actualSellingPrice || 0)) + othersAmount)) + (res.data.paymentType === 'due' ? ' · Due ' + fmtMoney(res.data.dueAmount || 0) + ' (paid now ' + fmtMoney(res.data.paidAmount || 0) + ')' : '') + '. Stock now ' + res.data.stock + '.'
           : kind === 'return'
           ? 'Returned ' + qty + ' × ' + res.data.name + ' — refund ' + fmtMoney((qty * (refundUnitPrice || 0)) + othersRefund) + '. Stock now ' + res.data.stock + '.'
           : 'Added ' + qty + ' × ' + res.data.name + '. Stock now ' + res.data.stock + '.');
@@ -2951,6 +3301,8 @@ service cloud.firestore {
     var billManualTotal = null; // manual Net Total override, or null = auto
     var billCustomerName = '';
     var billCustomerPhone = '';
+    var billCredit = false;  // Due / credit bill
+    var billPaidNow = 0;     // amount paid at sale time when billCredit
 
     function billTotals() {
       var units = 0, amount = 0;
@@ -2971,6 +3323,27 @@ service cloud.firestore {
         : 'Auto-calculated from the items above + Others. You can edit it manually — for example, sell a full box for a round amount.';
       var rb = $('bill-total-auto'); if (rb) rb.hidden = billManualTotal === null;
       var sum = $('bill-summary'); if (sum) sum.innerHTML = billSummaryHtml();
+      var dueLive = $('bill-due-live');
+      if (dueLive) {
+        dueLive.innerHTML = billPaidNow > t.net
+          ? 'Paid now cannot be more than the total ' + esc(fmtMoney(t.net)) + '.'
+          : 'Total <b>' + esc(fmtMoney(t.net)) + '</b> · Paid now <b>' + esc(fmtMoney(billPaidNow)) +
+            '</b> · Due <b>' + esc(fmtMoney(Math.round((t.net - billPaidNow) * 100) / 100)) + '</b>';
+      }
+      var mAlert = $('bill-manual-alert');
+      if (mAlert) {
+        var costNow = 0, hasCost = session && session.role === 'owner';
+        bill.forEach(function (it) {
+          if (typeof it.purchasePrice === 'undefined') hasCost = false;
+          else costNow += it.qty * (Number(it.purchasePrice) || 0);
+        });
+        var belowCost = hasCost && billManualTotal !== null &&
+          Math.round((t.net - billOthers) * 100) / 100 < Math.round(costNow * 100) / 100;
+        mAlert.textContent = belowCost
+          ? '⚠ Alert: Manual total is below the total purchase cost (' + fmtMoney(costNow) + ') — you can still sell if you choose to.'
+          : '';
+        mAlert.classList.toggle('show', belowCost);
+      }
       var conf = $('bill-confirm'); if (conf) conf.textContent = 'Confirm Sale — ' + fmtMoney(t.net);
     }
     function updateBillBar() {
@@ -3000,7 +3373,7 @@ service cloud.firestore {
         return;
       }
       var totalElB = $('q-total');
-      var rawManualB = totalElB ? String(totalElB.value || '').trim() : '';
+      var rawManualB = (totalElB && qtyManualTotalActive) ? String(totalElB.value || '').trim() : '';
       var manualB2 = null;
       if (rawManualB !== '') {
         manualB2 = Number(rawManualB);
@@ -3015,6 +3388,13 @@ service cloud.firestore {
       var typedOthersB = rawOthersPre === '' ? 0 : (Number(rawOthersPre) || 0);
       var manualDeltaB = manualB2 !== null
         ? Math.round((manualB2 - ((qty * price) + typedOthersB)) * 100) / 100 : 0;
+      var creditElB = $('q-credit');
+      if (creditElB && creditElB.checked) {
+        billCredit = true;
+        var paidElB = $('q-paid-now');
+        var paidCarry = paidElB ? Number(paidElB.value) : 0;
+        billPaidNow = isNaN(paidCarry) || paidCarry < 0 ? 0 : Math.round(paidCarry * 100) / 100;
+      }
       if (carryName && !billCustomerName) billCustomerName = carryName;
       if (carryPhone && !billCustomerPhone) billCustomerPhone = carryPhone;
       // Merge with an existing line for the same medicine and
@@ -3070,6 +3450,10 @@ service cloud.firestore {
         lines += '<div class="bs-line"><span>Discount / Adjustment</span><span>' +
           esc((t.adjustment < 0 ? '−' : '') + fmtMoney(Math.abs(t.adjustment))) + '</span></div>';
       }
+      if (billCredit) {
+        lines += '<div class="bs-line"><span>Paid now</span><span>' + esc(fmtMoney(billPaidNow)) + '</span></div>' +
+                 '<div class="bs-line"><span>Due</span><span>' + esc(fmtMoney(Math.max(0, Math.round((t.net - billPaidNow) * 100) / 100))) + '</span></div>';
+      }
       return lines + '<div class="bs-total"><span>Net Total</span><span>' + esc(fmtMoney(t.net)) + '</span></div>';
     }
     function renderBill() {
@@ -3108,7 +3492,7 @@ service cloud.firestore {
         '<label class="field"><span>Others / Extra Items (৳) - Optional</span>' +
           '<input class="input" id="bill-others" type="number" min="0" step="any" placeholder="0 — leave blank if none" value="' + (billOthers > 0 ? esc(billOthers) : '') + '" inputmode="decimal" /></label>' +
         '<p class="qty-note" style="text-align:left; margin-top:6px">Charged once for the whole bill, for unlisted / miscellaneous items. Does not change stock.</p>' +
-        '<label class="field"><span>Customer Name - Optional</span>' +
+        '<label class="field"><span id="bill-customer-name-label">' + (billCredit ? 'Customer Name * (required for due)' : 'Customer Name - Optional') + '</span>' +
           '<input class="input" id="bill-customer-name" type="text" placeholder="Customer name" autocomplete="off" value="' + esc(billCustomerName) + '" /></label>' +
         '<label class="field"><span>Customer Phone - Optional</span>' +
           '<input class="input" id="bill-customer-phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="off" inputmode="tel" value="' + esc(billCustomerPhone) + '" /></label>' +
@@ -3119,6 +3503,17 @@ service cloud.firestore {
             ? 'Manual total is active — this is the amount that will be charged and recorded. Changing items, prices or Others returns to the auto total.'
             : 'Auto-calculated from the items above + Others. You can edit it manually — for example, sell a full box for a round amount.') + '</p>' +
         '<button class="btn secondary small" type="button" id="bill-total-auto"' + (billManualTotal === null ? ' hidden' : '') + ' style="margin-top:8px">Reset to auto total</button>' +
+        (isOwner ? '<div class="price-alert" id="bill-manual-alert" role="alert"></div>' : '') +
+        '<div class="credit-box">' +
+          '<label class="remember-row" for="bill-credit"><input type="checkbox" id="bill-credit"' + (billCredit ? ' checked' : '') + ' />' +
+          '<span>Sell on credit (Due)</span></label>' +
+          '<div id="bill-paid-wrap"' + (billCredit ? '' : ' hidden') + '>' +
+            '<label class="field"><span>Paid now (৳)</span>' +
+            '<input class="input" id="bill-paid-now" type="number" min="0" step="any" value="' + esc(billPaidNow) + '" inputmode="decimal" /></label>' +
+            '<div class="due-live" id="bill-due-live" aria-live="polite"></div>' +
+            '<p class="qty-note" style="text-align:left; margin-top:6px">Customer name is required for due. The unpaid part goes to the Due list.</p>' +
+          '</div>' +
+        '</div>' +
         '<div class="bill-summary" id="bill-summary">' + billSummaryHtml() + '</div>' +
         '<button class="btn secondary" type="button" id="bill-preview-receipt" style="margin-top:12px">Preview Invoice / Receipt</button>' +
         '<div class="form-error" id="bill-error"></div>' +
@@ -3199,8 +3594,7 @@ service cloud.firestore {
           var mv = Number(raw);
           billManualTotal = (!isFinite(mv) || mv < 0) ? null : Math.round(mv * 100) / 100;
         }
-        $('bill-summary').innerHTML = billSummaryHtml();
-        $('bill-confirm').textContent = 'Confirm Sale — ' + fmtMoney(billTotals().net);
+        syncBillTotalUi();
         var note = $('bill-total-note');
         if (note) note.textContent = (raw !== '' && billManualTotal === null)
           ? 'Enter a valid total amount (0 or more), or clear it for the auto total.'
@@ -3215,6 +3609,19 @@ service cloud.firestore {
         syncBillTotalUi();
         updateBillBar();
       });
+      $('bill-credit').addEventListener('change', function () {
+        billCredit = $('bill-credit').checked;
+        $('bill-paid-wrap').hidden = !billCredit;
+        var lbl = $('bill-customer-name-label');
+        if (lbl) lbl.textContent = billCredit ? 'Customer Name * (required for due)' : 'Customer Name - Optional';
+        syncBillTotalUi();
+      });
+      $('bill-paid-now').addEventListener('input', function () {
+        var v = Number($('bill-paid-now').value);
+        billPaidNow = isNaN(v) || v < 0 ? 0 : Math.round(v * 100) / 100;
+        syncBillTotalUi();
+      });
+      syncBillTotalUi();
       $('bill-customer-name').addEventListener('input', function () {
         billCustomerName = String($('bill-customer-name').value || '').trim();
       });
@@ -3233,6 +3640,10 @@ service cloud.firestore {
           showFormError('bill-error', 'Total amount must be 0 or more — or clear it for the auto total.');
           return;
         }
+        if (billCredit && !billCustomerName) {
+          showFormError('bill-error', 'Customer name is required for a credit sale.');
+          return;
+        }
         openReceipt({
           transactionId: 'PREVIEW',
           timestamp: new Date().toISOString(),
@@ -3248,12 +3659,15 @@ service cloud.firestore {
           othersRefund: 0,
           autoTotal: billTotals().autoNet,
           totalAdjustment: billTotals().adjustment,
+          paymentType: billCredit ? 'due' : 'cash',
+          paidAmount: billCredit ? billPaidNow : billTotals().net,
+          dueAmount: billCredit ? Math.max(0, Math.round((billTotals().net - billPaidNow) * 100) / 100) : 0,
           total: billTotals().net
         });
       });
       $('bill-continue').addEventListener('click', closeBill);
       $('bill-clear').addEventListener('click', function () {
-        bill = []; billOthers = 0; billManualTotal = null; billCustomerName = ''; billCustomerPhone = ''; updateBillBar(); renderBill();
+        bill = []; billOthers = 0; billManualTotal = null; billCustomerName = ''; billCustomerPhone = ''; billCredit = false; billPaidNow = 0; updateBillBar(); renderBill();
       });
       $('bill-confirm').addEventListener('click', confirmBill);
     }
@@ -3284,6 +3698,21 @@ service cloud.firestore {
         showFormError('bill-error', 'Total amount must be 0 or more — or clear it for the auto total.');
         return;
       }
+      if (billCredit) {
+        if (!billCustomerName) {
+          showFormError('bill-error', 'Customer name is required for a credit sale.');
+          return;
+        }
+        var billNetNow = billTotals().net;
+        if (billPaidNow > billNetNow) {
+          showFormError('bill-error', 'Paid now cannot be more than the total amount.');
+          return;
+        }
+        if (billPaidNow >= billNetNow) {
+          showFormError('bill-error', 'Paid now equals the total — untick Due for a fully paid sale.');
+          return;
+        }
+      }
       var payload = {
         items: bill.map(function (it) {
           return { id: it.id, quantity: it.qty, actualSellingPrice: it.price };
@@ -3291,7 +3720,9 @@ service cloud.firestore {
         othersAmount: billOthers,
         customerName: billCustomerName,
         customerPhone: billCustomerPhone,
-        manualTotal: billManualTotal
+        manualTotal: billManualTotal,
+        paymentType: billCredit ? 'due' : 'cash',
+        paidNow: billCredit ? billPaidNow : null
       };
       var itemCount = bill.length;
       var confirmBtn = $('bill-confirm');
@@ -3309,11 +3740,13 @@ service cloud.firestore {
         }
         var txn = (res.data && res.data.transactionId) || '';
         var total = res.data && res.data.total !== undefined ? res.data.total : billTotals().net;
-        bill = []; billOthers = 0; billManualTotal = null; billCustomerName = ''; billCustomerPhone = '';
+        var dueNote = (res.data && res.data.paymentType === 'due')
+          ? ' · Due ' + fmtMoney(res.data.dueAmount || 0) + ' (paid now ' + fmtMoney(res.data.paidAmount || 0) + ')' : '';
+        bill = []; billOthers = 0; billManualTotal = null; billCustomerName = ''; billCustomerPhone = ''; billCredit = false; billPaidNow = 0;
         updateBillBar();
         closeBill();
         toast('Bill confirmed' + (txn ? ' (' + txn + ')' : '') + ' — ' + itemCount +
-              ' item' + (itemCount === 1 ? '' : 's') + ', Net Total ' + fmtMoney(total) + '.');
+              ' item' + (itemCount === 1 ? '' : 's') + ', Net Total ' + fmtMoney(total) + dueNote + '.');
         loadMedicines();
         refreshDashboardAfterSale();
       });
@@ -3358,15 +3791,16 @@ service cloud.firestore {
       if (nameEl) r.customerName = String(nameEl.value || '').trim();
       if (phoneEl) r.customerPhone = String(phoneEl.value || '').trim();
       var isRet = r.type === 'return';
-      $('receipt-title').textContent = isRet ? 'Return / Refund Receipt' : 'Invoice / Receipt';
+      var isDueInv = !isRet && r.dueInvoice === true;
+      $('receipt-title').textContent = isRet ? 'Return / Refund Receipt' : (isDueInv ? 'Due Invoice' : 'Invoice / Receipt');
       var rows = (r.items || []).map(function (it) {
         var qty = Number(it.quantity) || 0;
-        var unit = Number(it.unitPrice) || 0;
-        var amt = Number(it.lineTotal != null ? it.lineTotal : qty * unit) || 0;
-        return '<tr><td>' + esc(it.medicineName || '') + '</td>' +
+        var unit = it.unitPrice != null ? Number(it.unitPrice) : null;
+        var amt = it.lineTotal != null ? Number(it.lineTotal) : (unit != null ? qty * unit : null);
+        return '<tr><td>' + esc(it.medicineName || '') + (it.company ? '<br /><small>' + esc(it.company) + '</small>' : '') + '</td>' +
           '<td class="num">' + esc(qty) + '</td>' +
-          '<td class="num">' + esc(fmtMoney(unit)) + '</td>' +
-          '<td class="num">' + esc(fmtMoney(amt)) + '</td></tr>';
+          '<td class="num">' + esc(unit != null ? fmtMoney(unit) : '—') + '</td>' +
+          '<td class="num">' + esc(amt != null ? fmtMoney(amt) : '—') + '</td></tr>';
       }).join('');
       if (!isRet && Number(r.othersAmount) > 0) {
         rows += '<tr><td>Others</td><td class="num">—</td><td class="num">—</td>' +
@@ -3387,16 +3821,46 @@ service cloud.firestore {
       if (r.sellerName) meta += '<div>Served by: ' + esc(r.sellerName) + '</div>';
       if (r.customerName) meta += '<div>Customer: ' + esc(r.customerName) + '</div>';
       if (r.customerPhone) meta += '<div>Phone: ' + esc(r.customerPhone) + '</div>';
+      if (isDueInv && r.status) meta += '<div>Status: <b>' + esc(r.status) + '</b></div>';
       $('receipt-card').innerHTML =
         '<div class="rc-shop">Hasib Medicine Corner</div>' +
-        '<div class="rc-kind">' + (isRet ? 'Return / Refund Receipt' : 'Invoice / Receipt') + '</div>' +
+        '<div class="rc-address">Address: Shop No. 88, Aziz Co-operative Super Market, Shahbagh, Dhaka-1000</div>' +
+        '<div class="rc-phone">Phone: +880 17119 60772, +880 16263 32900</div>' +
+        '<div class="rc-kind">' + (isRet ? 'Return / Refund Receipt' : (isDueInv ? 'Due Invoice' : 'Invoice / Receipt')) + '</div>' +
         '<div class="rc-meta">' + meta + '</div>' +
         '<table><thead><tr><th>Medicine</th><th class="num">Qty</th>' +
         '<th class="num">Unit Price</th><th class="num">Amount</th></tr></thead>' +
         '<tbody>' + rows + '</tbody></table>' +
         '<div class="rc-total"><span>' + (isRet ? 'Total Refund' : 'Grand Total') + '</span>' +
         '<span>' + esc(fmtMoney(receiptTotalAbs(r))) + '</span></div>' +
+        (!isRet && r.paymentType === 'due'
+          ? '<div class="rc-paid-due"><span>' + (isDueInv ? 'Paid' : 'Paid now') + '</span><span>' + esc(fmtMoney(r.paidAmount || 0)) + '</span></div>' +
+            '<div class="rc-paid-due"><span>' + (isDueInv ? 'Remaining Due' : 'Due') + '</span><span>' + esc(fmtMoney(r.dueAmount || 0)) + '</span></div>'
+          : '') +
+        dueHistoryHtml(r) +
         '<div class="rc-thanks">Thank you — get well soon.</div>';
+    }
+    function dueHistoryRows(r) {
+      // [{label, amount}] — initial Paid now (if any) + payments.
+      if (!r || r.dueInvoice !== true) return [];
+      var pays = Array.isArray(r.payments) ? r.payments : [];
+      var paidSum = 0;
+      pays.forEach(function (pp) { paidSum += Number(pp.amount) || 0; });
+      var initialPaid = Math.round(((Number(r.paidAmount) || 0) - paidSum) * 100) / 100;
+      var out = [];
+      if (initialPaid > 0) out.push({ label: 'Paid now · ' + receiptDateTime(r.timestamp), amount: initialPaid });
+      pays.forEach(function (pp) {
+        out.push({ label: 'Payment · ' + receiptDateTime(pp.timestamp), amount: Number(pp.amount) || 0 });
+      });
+      return out;
+    }
+    function dueHistoryHtml(r) {
+      var hist = dueHistoryRows(r);
+      if (!hist.length) return '';
+      return '<div style="margin-top:10px;border-top:1px dashed #999;padding-top:8px"><b>Payment history</b>' +
+        hist.map(function (h) {
+          return '<div class="rc-paid-due" style="font-weight:400"><span>' + esc(h.label) + '</span><span>' + esc(fmtMoney(h.amount)) + '</span></div>';
+        }).join('') + '</div>';
     }
     function receiptPhoneOk() {
       var phoneEl = $('rc-customer-phone');
@@ -3425,6 +3889,12 @@ service cloud.firestore {
         othersRefund: Number(data && data.othersRefund) || 0,
         autoTotal: Number(data && data.autoTotal) || 0,
         totalAdjustment: Number(data && data.totalAdjustment) || 0,
+        paymentType: String((data && data.paymentType) || ''),
+        paidAmount: data && data.paidAmount != null ? Number(data.paidAmount) : null,
+        dueAmount: Number(data && data.dueAmount) || 0,
+        dueInvoice: !!(data && data.dueInvoice),
+        status: String((data && data.status) || ''),
+        payments: (data && Array.isArray(data.payments)) ? data.payments : [],
         total: data ? data.total : undefined
       };
       $('rc-customer-name').value = currentReceipt.customerName;
@@ -3472,10 +3942,12 @@ service cloud.firestore {
       var nameW = 360;
       var itemRows = (r.items || []).map(function (it) {
         var qty = Number(it.quantity) || 0;
-        var unit = Number(it.unitPrice) || 0;
-        var amt = Number(it.lineTotal != null ? it.lineTotal : qty * unit) || 0;
-        return { lines: wrap(it.medicineName || '', '30px sans-serif', nameW),
-                 qty: String(qty), unit: fmtMoney(unit), amt: fmtMoney(amt) };
+        var unit = it.unitPrice != null ? Number(it.unitPrice) : null;
+        var amt = it.lineTotal != null ? Number(it.lineTotal) : (unit != null ? qty * unit : null);
+        var nameTxt = String(it.medicineName || '') + (it.company ? ' (' + it.company + ')' : '');
+        return { lines: wrap(nameTxt, '30px sans-serif', nameW),
+                 qty: String(qty), unit: unit != null ? fmtMoney(unit) : '—',
+                 amt: amt != null ? fmtMoney(amt) : '—' };
       });
       if (!isRet && Number(r.othersAmount) > 0) {
         itemRows.push({ lines: ['Others'], qty: '—', unit: '—', amt: fmtMoney(r.othersAmount) });
@@ -3494,13 +3966,18 @@ service cloud.firestore {
       if (r.sellerName) metaLines.push('Served by: ' + r.sellerName);
       if (r.customerName) metaLines.push('Customer: ' + r.customerName);
       if (r.customerPhone) metaLines.push('Phone: ' + r.customerPhone);
+      if (!isRet && r.dueInvoice && r.status) metaLines.push('Status: ' + r.status);
       var metaWrapped = [];
       metaLines.forEach(function (m) {
         wrap(m, '29px sans-serif', CW).forEach(function (l) { metaWrapped.push(l); });
       });
-      var H = PAD + 52 + 42 + 24 + metaWrapped.length * 40 + 24 + 46;
+      var addrLines = wrap('Address: Shop No. 88, Aziz Co-operative Super Market, Shahbagh, Dhaka-1000', '27px sans-serif', CW);
+      var phoneLines = wrap('Phone: +880 17119 60772, +880 16263 32900', '27px sans-serif', CW);
+      var H = PAD + 56 + (addrLines.length + phoneLines.length) * 36 + 8 + 48 + 24 + metaWrapped.length * 40 + 24 + 46;
       itemRows.forEach(function (row) { H += Math.max(1, row.lines.length) * 40 + 8; });
-      H += 24 + 56 + 52 + PAD;
+      var isCreditR = !isRet && r.paymentType === 'due';
+      var histRowsJ = dueHistoryRows(r);
+      H += 24 + 56 + (isCreditR ? 92 : 0) + (histRowsJ.length ? 24 + 40 + histRowsJ.length * 44 : 0) + 52 + PAD;
       var canvas = document.createElement('canvas');
       canvas.width = W; canvas.height = H;
       var ctx = canvas.getContext('2d');
@@ -3510,8 +3987,12 @@ service cloud.firestore {
       ctx.textAlign = 'center';
       ctx.font = 'bold 44px sans-serif';
       ctx.fillText('Hasib Medicine Corner', W / 2, y); y += 56;
+      ctx.font = '27px sans-serif';
+      addrLines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += 36; });
+      phoneLines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += 36; });
+      y += 8;
       ctx.font = 'bold 32px sans-serif';
-      ctx.fillText(isRet ? 'Return / Refund Receipt' : 'Invoice / Receipt', W / 2, y); y += 48;
+      ctx.fillText(isRet ? 'Return / Refund Receipt' : (r.dueInvoice ? 'Due Invoice' : 'Invoice / Receipt'), W / 2, y); y += 48;
       function dashed() {
         ctx.save(); ctx.strokeStyle = '#888888'; ctx.lineWidth = 2;
         ctx.setLineDash([8, 7]); ctx.beginPath();
@@ -3544,6 +4025,26 @@ service cloud.firestore {
       ctx.textAlign = 'right';
       ctx.fillText(fmtMoney(receiptTotalAbs(r)), W - PAD, y);
       y += 58;
+      if (isCreditR) {
+        ctx.font = 'bold 32px sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText(r.dueInvoice ? 'Paid' : 'Paid now', PAD, y);
+        ctx.textAlign = 'right'; ctx.fillText(fmtMoney(r.paidAmount || 0), W - PAD, y);
+        y += 46;
+        ctx.textAlign = 'left'; ctx.fillText(r.dueInvoice ? 'Remaining Due' : 'Due', PAD, y);
+        ctx.textAlign = 'right'; ctx.fillText(fmtMoney(r.dueAmount || 0), W - PAD, y);
+        y += 46;
+      }
+      if (histRowsJ.length) {
+        y += 6; dashed();
+        ctx.font = 'bold 29px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('Payment history', PAD, y); y += 42;
+        ctx.font = '28px sans-serif';
+        histRowsJ.forEach(function (h) {
+          ctx.textAlign = 'left'; ctx.fillText(h.label, PAD, y);
+          ctx.textAlign = 'right'; ctx.fillText(fmtMoney(h.amount), W - PAD, y);
+          y += 44;
+        });
+      }
       ctx.font = '27px sans-serif'; ctx.fillStyle = '#555555'; ctx.textAlign = 'center';
       ctx.fillText('Thank you — get well soon.', W / 2, y);
       var safeId = String(r.transactionId || 'receipt').replace(/[^A-Za-z0-9-_]+/g, '-');
@@ -3563,6 +4064,213 @@ service cloud.firestore {
       } else {
         download(canvas.toDataURL('image/jpeg', 0.92));
       }
+    }
+
+    /* ---------------- Due (owner + staff) ----------------
+       Real-time onSnapshot on the `dues` collection, started only
+       while signed in and stopped on logout. Dues docs contain no
+       purchase prices, so staff can safely see and collect them. */
+    var dues = [];
+    var duesUnsub = null;
+    var duesFilter = 'open'; // 'open' | 'paid'
+    var duesLoaded = false;
+    function startDuesListener() {
+      if (duesUnsub || !session) return;
+      if (!fbInit()) return;
+      try {
+        duesUnsub = fbDb.collection('dues').orderBy('createdAt', 'desc').onSnapshot(function (snap) {
+          duesLoaded = true;
+          dues = snap.docs.map(function (doc) {
+            var d = doc.data() || {}; d.id = doc.id; return d;
+          });
+          if (currentScreen === 'dues') renderDues();
+        }, function () {
+          duesLoaded = true;
+          if (currentScreen === 'dues') renderDues();
+        });
+      } catch (e) { duesUnsub = null; }
+    }
+    function stopDuesListener() {
+      if (duesUnsub) { try { duesUnsub(); } catch (e) {} duesUnsub = null; }
+      duesLoaded = false;
+    }
+    function dueRemaining(d) { return Math.round((Number(d.dueAmount) || 0) * 100) / 100; }
+    function openDueInvoice(d) {
+      if (!d) return;
+      var remaining = dueRemaining(d);
+      var statusTxt = remaining <= 0 ? 'Paid' : (Number(d.paidAmount) > 0 ? 'Partial' : 'Open');
+      function mapItems(arr) {
+        return (arr || []).map(function (it) {
+          return { medicineName: it.medicineName || '', company: it.company || '',
+                   quantity: Number(it.quantity) || 0,
+                   unitPrice: it.unitPrice != null ? Number(it.unitPrice) : null,
+                   lineTotal: it.lineTotal != null ? Number(it.lineTotal)
+                     : (it.unitPrice != null ? Math.round((Number(it.quantity) || 0) * Number(it.unitPrice) * 100) / 100 : null) };
+        });
+      }
+      function show(items, others, adj) {
+        openReceipt({
+          transactionId: d.transactionId || '',
+          timestamp: d.createdAt,
+          sellerName: d.createdBy || '',
+          type: 'sale',
+          customerName: d.customerName || '',
+          customerPhone: d.customerPhone || '',
+          items: items,
+          othersAmount: Number(others) || 0,
+          othersRefund: 0,
+          totalAdjustment: Number(adj) || 0,
+          paymentType: 'due',
+          paidAmount: Number(d.paidAmount) || 0,
+          dueAmount: remaining,
+          dueInvoice: true,
+          status: statusTxt,
+          payments: Array.isArray(d.payments) ? d.payments : [],
+          total: Number(d.totalAmount) || 0
+        });
+      }
+      var items = mapItems(d.items);
+      var lacksPrice = !items.length || items.some(function (it) { return it.unitPrice == null; });
+      if (lacksPrice && d.transactionId && typeof fbDb !== 'undefined' && fbDb) {
+        // Older due without prices: fill from the original sale.
+        fbDb.collection('transactions').where('transactionId', '==', String(d.transactionId)).limit(1).get()
+          .then(function (snap) {
+            if (!snap.empty) {
+              var tx = snap.docs[0].data() || {};
+              show(mapItems(tx.items), tx.othersAmount, tx.totalAdjustment);
+            } else {
+              show(items, d.othersAmount, d.totalAdjustment);
+            }
+          })
+          .catch(function () { show(items, d.othersAmount, d.totalAdjustment); });
+      } else {
+        show(items, d.othersAmount, d.totalAdjustment);
+      }
+    }
+    function renderDues() {
+      var totalEl = $('dues-total');
+      var wrap = $('dues-list');
+      if (!wrap) return;
+      var outstanding = 0;
+      dues.forEach(function (d) { if (dueRemaining(d) > 0) outstanding += dueRemaining(d); });
+      if (totalEl) totalEl.textContent = fmtMoney(Math.round(outstanding * 100) / 100);
+      var tabOpen = $('dues-tab-open'), tabPaid = $('dues-tab-paid');
+      if (tabOpen) tabOpen.classList.toggle('active', duesFilter === 'open');
+      if (tabPaid) tabPaid.classList.toggle('active', duesFilter === 'paid');
+      if (!duesLoaded) {
+        wrap.innerHTML = '<div class="list-loading">Loading due list…</div>';
+        return;
+      }
+      var q = ($('dues-search') ? $('dues-search').value : '').trim().toLowerCase();
+      var list = dues.filter(function (d) {
+        var open = dueRemaining(d) > 0;
+        if (duesFilter === 'open' && !open) return false;
+        if (duesFilter === 'paid' && open) return false;
+        if (!q) return true;
+        return String(d.customerName || '').toLowerCase().indexOf(q) > -1 ||
+               String(d.customerPhone || '').toLowerCase().indexOf(q) > -1;
+      });
+      if (!list.length) {
+        wrap.innerHTML = '<div class="empty-state">' +
+          (q ? 'No match for “' + esc(q) + '”.'
+             : duesFilter === 'open'
+               ? 'No due outstanding.<br />Credit sales will appear here until they are paid.'
+               : 'No fully paid dues yet.') + '</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(function (d) {
+        var remaining = dueRemaining(d);
+        var itemsTxt = (d.items || []).map(function (it) {
+          return esc(it.medicineName || '') + ' × ' + esc(it.quantity || 0);
+        }).join(', ');
+        var statusTxt = remaining <= 0 ? 'Paid'
+          : (Number(d.paidAmount) > 0 ? 'Partial' : 'Open');
+        return '<div class="due-card">' +
+          '<div class="due-head"><div>' +
+            '<div class="due-name">' + esc(d.customerName || 'Customer') + '</div>' +
+            '<div class="due-sub">' +
+              (d.customerPhone ? esc(d.customerPhone) + ' · ' : '') +
+              esc(fmtDateTime(d.createdAt)) + '<br />' +
+              (itemsTxt ? itemsTxt + '<br />' : '') +
+              'Total ' + esc(fmtMoney(d.totalAmount || 0)) +
+              ' · Paid ' + esc(fmtMoney(d.paidAmount || 0)) +
+              (d.createdBy ? ' · Sold by ' + esc(d.createdBy) : '') +
+            '</div>' +
+            '<span class="due-badge' + (remaining <= 0 ? ' paid' : '') + '" style="margin-top:6px">' + esc(statusTxt) + '</span>' +
+          '</div>' +
+          '<div class="due-remaining"><small>Remaining</small>' + esc(fmtMoney(remaining)) + '</div></div>' +
+          '<div style="display:flex; gap:10px; margin-top:12px">' +
+            '<button class="btn secondary" type="button" data-due-invoice="' + esc(d.id) + '" style="flex:1">Invoice</button>' +
+            (remaining > 0
+              ? '<button class="btn sell" type="button" data-due-pay="' + esc(d.id) + '" style="flex:1">Pay</button>'
+              : '') +
+          '</div>' +
+          (remaining > 0
+            ? '' +
+              '<div class="due-pay-form" id="due-pay-form-' + esc(d.id) + '" hidden>' +
+                '<label class="field"><span>Payment amount (৳)</span>' +
+                '<input class="input" type="number" min="0" step="any" inputmode="decimal" id="due-pay-amount-' + esc(d.id) + '" value="' + esc(remaining) + '" /></label>' +
+                '<p class="qty-note" style="text-align:left">Full remaining is filled in — change it for a partial payment.</p>' +
+                '<div class="form-error" id="due-pay-error-' + esc(d.id) + '"></div>' +
+                '<div style="display:flex; gap:10px; margin-top:10px">' +
+                  '<button class="btn" type="button" data-due-confirm="' + esc(d.id) + '" style="flex:1">Confirm payment</button>' +
+                  '<button class="btn ghost" type="button" data-due-cancel="' + esc(d.id) + '" style="flex:1">Cancel</button>' +
+                '</div>' +
+              '</div>'
+            : '') +
+          '</div>';
+      }).join('');
+      wrap.querySelectorAll('[data-due-invoice]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-due-invoice');
+          var entry = null;
+          dues.forEach(function (d) { if (d.id === id) entry = d; });
+          if (entry) openDueInvoice(entry);
+        });
+      });
+      wrap.querySelectorAll('[data-due-pay]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var form = $('due-pay-form-' + b.getAttribute('data-due-pay'));
+          if (form) { form.hidden = false; b.hidden = true; }
+        });
+      });
+      wrap.querySelectorAll('[data-due-cancel]').forEach(function (b) {
+        b.addEventListener('click', function () { renderDues(); });
+      });
+      wrap.querySelectorAll('[data-due-confirm]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-due-confirm');
+          var entry = null;
+          dues.forEach(function (d) { if (d.id === id) entry = d; });
+          var amtEl = $('due-pay-amount-' + id);
+          var amt = amtEl ? Number(amtEl.value) : NaN;
+          var errId = 'due-pay-error-' + id;
+          if (isNaN(amt) || amt <= 0) { showFormError(errId, 'Payment amount must be more than 0.'); return; }
+          amt = Math.round(amt * 100) / 100;
+          if (entry && amt > dueRemaining(entry)) {
+            showFormError(errId, 'Payment is more than the remaining due (' + fmtMoney(dueRemaining(entry)) + ').');
+            return;
+          }
+          b.disabled = true;
+          setLoading(true);
+          api('payDue', { dueId: id, amount: amt }).then(function (res) {
+            setLoading(false);
+            if (!res.ok) {
+              b.disabled = false;
+              if (/session|log in/i.test(res.error || '')) { exitToLogin(); return; }
+              showFormError(errId, res.error || 'Could not record the payment.');
+              return;
+            }
+            var left = res.data ? dueRemaining(res.data) : 0;
+            toast('Due payment ' + fmtMoney(amt) + ' received' +
+              (entry && entry.customerName ? ' from ' + entry.customerName : '') +
+              (left > 0 ? ' — remaining ' + fmtMoney(left) + '.' : ' — fully paid.'));
+            renderDues();
+            refreshDashboardAfterSale();
+            if (left <= 0 && res.data) openDueInvoice(res.data);
+          });
+        });
+      });
     }
 
     /* ---------------- Dashboard (owner only) ---------------- */
@@ -3641,6 +4349,13 @@ service cloud.firestore {
       var amtEl = $('dash-month-amount'); if (amtEl) amtEl.textContent = fmtMoney(amount || 0);
       var unitEl = $('dash-month-units'); if (unitEl) unitEl.textContent = String(units || 0);
       var txEl = $('dash-month-tx'); if (txEl) txEl.textContent = String(tx || 0);
+      var dueMonthEl = $('dash-month-due');
+      if (dueMonthEl) {
+        var dueMonth = monthly && monthly.dueCollected !== undefined ? monthly.dueCollected
+          : (data && data.monthlyDueCollected !== undefined ? data.monthlyDueCollected : 0);
+        dueMonthEl.textContent = 'Due collected this month: ' + fmtMoney(dueMonth || 0) +
+          ' (counted in sales above)';
+      }
     }
     // Latest dashboard payload, kept so the monthly + daily cards
     // hold fresh values even while the Dashboard tab is hidden.
@@ -3702,6 +4417,8 @@ service cloud.firestore {
         ? 'Showing sales for today (' + dateKey + '). Monthly card shows the full month for the selected date.'
         : 'Showing sales for ' + prettyDashDate(dateKey) + ' (' + dateKey + '). Monthly card shows the full month for the selected date.';
       $('dash-total-amount').textContent = fmtMoney(data.totalSalesAmount || 0);
+      var dueCollEl = $('dash-due-collected');
+      if (dueCollEl) dueCollEl.textContent = fmtMoney(data.totalDueCollected || 0);
       $('dash-total-units').textContent = String(data.totalUnitsSold || 0);
       $('dash-total-tx').textContent = String(data.totalTransactions || 0);
       renderMonthly(data, dateKey);
@@ -3733,8 +4450,20 @@ service cloud.firestore {
       }
       wrap.innerHTML = '<div class="tx-list">' + txs.map(function (tx, txIndex) {
         var isRet = tx.type === 'return';
+        var isDuePay = tx.type === 'due_payment';
+        var isCreditSale = !isRet && !isDuePay && tx.paymentType === 'due';
         var sign = isRet ? '−' : '';
-        var lines = (tx.items || []).map(function (it) {
+        var lines = isDuePay
+          ? '<div class="tx-line"><span>Due payment received</span>' +
+            '<span class="tx-amt">' + esc(fmtMoney(tx.duePaymentAmount != null ? tx.duePaymentAmount : tx.total)) + '</span></div>' +
+            (tx.dueFullyPaid
+              ? (tx.items || []).map(function (it) {
+                  return '<div class="tx-line"><span>' + esc(it.medicineName) + ' — ' + esc(it.quantity) + ' pcs</span>' +
+                    '<span class="tx-amt">' + esc(it.lineTotal != null ? fmtMoney(it.lineTotal) : '—') + '</span></div>';
+                }).join('') +
+                '<div class="tx-line"><span>Due fully paid — products counted in this month</span><span class="tx-amt"></span></div>'
+              : '')
+          : (tx.items || []).map(function (it) {
           return '<div class="tx-line"><span>' + esc(it.medicineName) + ' — ' + esc(it.quantity) + ' pcs</span>' +
                  '<span class="tx-amt">' + sign + esc(fmtMoney(it.lineTotal)) + '</span></div>';
         }).join('');
@@ -3744,21 +4473,28 @@ service cloud.firestore {
         if (isRet && Number(tx.othersRefund) > 0) {
           lines += '<div class="tx-line"><span>Others Refund</span><span class="tx-amt">−' + esc(fmtMoney(tx.othersRefund)) + '</span></div>';
         }
-        if (!isRet && Number(tx.totalAdjustment)) {
+        if (!isRet && !isDuePay && Number(tx.totalAdjustment)) {
           lines += '<div class="tx-line"><span>Discount / Adjustment</span><span class="tx-amt">' + esc(signedMoney(tx.totalAdjustment)) + '</span></div>';
+        }
+        if (isCreditSale) {
+          lines += '<div class="tx-line"><span>Grand Total</span><span class="tx-amt">' + esc(fmtMoney(tx.grandTotal != null ? tx.grandTotal : tx.total)) + '</span></div>' +
+                   '<div class="tx-line"><span>Paid now</span><span class="tx-amt">' + esc(fmtMoney(tx.paidAmount || 0)) + '</span></div>' +
+                   '<div class="tx-line"><span>Due</span><span class="tx-amt">' + esc(fmtMoney(tx.dueAmount || 0)) + '</span></div>';
         }
         return '<div class="tx-box">' +
           '<div class="tx-head"><span class="tx-time">' + esc(fmtTimeOnly(tx.timestamp)) + '</span>' +
           '<span class="tx-seller">' + esc(tx.sellerName || tx.username || '') + '</span>' +
-          (isRet ? '<span class="tx-badge">Return</span>' : '') + '</div>' +
+          (isRet ? '<span class="tx-badge">Return</span>' : '') +
+          (isCreditSale ? '<span class="tx-badge due">Due ' + esc(fmtMoney(tx.dueAmount || 0)) + '</span>' : '') +
+          (isDuePay ? '<span class="tx-badge due">' + (tx.dueFullyPaid ? 'Due fully paid' : 'Due collected') + '</span>' : '') + '</div>' +
           (tx.transactionId ? '<div class="tx-id">' + esc(tx.transactionId) + '</div>' : '') +
           ((tx.customerName || tx.customerPhone)
             ? '<div class="tx-customer">Customer: ' + esc(tx.customerName || '') +
               (tx.customerName && tx.customerPhone ? ' · ' : '') + esc(tx.customerPhone || '') + '</div>'
             : '') +
           '<div class="tx-lines">' + lines + '</div>' +
-          '<div class="tx-foot"><span>Net Total</span><span>' + esc(signedMoney(tx.total)) + '</span></div>' +
-          '<button class="btn secondary small tx-receipt-btn" type="button" data-tx-receipt="' + txIndex + '">Invoice / Receipt</button>' +
+          '<div class="tx-foot"><span>' + ((isDuePay || isCreditSale) ? 'Counted today' : 'Net Total') + '</span><span>' + esc(signedMoney(tx.total)) + '</span></div>' +
+          (isDuePay ? '' : '<button class="btn secondary small tx-receipt-btn" type="button" data-tx-receipt="' + txIndex + '">Invoice / Receipt</button>') +
           '</div>';
       }).join('') + '</div>';
       wrap.querySelectorAll('[data-tx-receipt]').forEach(function (b) {
@@ -3858,16 +4594,18 @@ service cloud.firestore {
         }
         wrap.innerHTML = logs.map(function (l, logIndex) {
           var isSell = l.action === 'SELL';
+          var isDuePay = l.action === 'DUE_PAYMENT';
           var isReturn = l.action === 'Return' || l.action === 'RETURN';
           var isAdd = l.action === 'ADD_STOCK';
           var isDelete = l.action === 'Deleted Medicine' || l.action === 'DELETE_MEDICINE';
           var isEdit = l.action === 'Edited Medicine' || l.action === 'EDIT_MEDICINE';
-          var dotCls = isSell || isDelete ? 'sell' : (isAdd ? 'add' : (isReturn ? 'return' : 'other'));
-          var dotTxt = isSell ? '−' : (isAdd ? '+' : (isReturn ? '↩' : (isDelete ? '×' : (isEdit ? '✎' : '•'))));
+          var dotCls = isSell || isDelete ? 'sell' : (isAdd || isDuePay ? 'add' : (isReturn ? 'return' : 'other'));
+          var dotTxt = isSell ? '−' : (isAdd || isDuePay ? '+' : (isReturn ? '↩' : (isDelete ? '×' : (isEdit ? '✎' : '•'))));
           var qtyHtml = l.quantity
             ? '<span class="lqty ' + (isSell ? 'minus' : 'plus') + '">' + (isSell ? '−' : '+') + l.quantity + '</span>'
             : '';
-          var title = isSell ? 'Sold ' + esc(l.medicineName)
+          var title = isDuePay ? ((l.dueFullyPaid ? 'Due fully paid · ' : 'Due collected · ') + esc(l.customerName || 'Customer'))
+            : isSell ? 'Sold ' + esc(l.medicineName) + (l.paymentType === 'due' ? ' · Due ' + esc(fmtMoney(l.dueAmount || 0)) : '')
             : isReturn ? 'Returned · ' + esc(l.medicineName)
             : isAdd ? 'Stock in · ' + esc(l.medicineName)
             : isDelete ? 'Deleted Medicine · ' + esc(l.medicineName)
@@ -3893,6 +4631,10 @@ service cloud.firestore {
           // show it so bill rows can be traced in Activity.
           if ((isSell || isReturn) && l.transactionId && detailsTxt.indexOf(l.transactionId) === -1) {
             detailsTxt = (detailsTxt ? detailsTxt + ' · ' : '') + l.transactionId;
+          }
+          if (isSell && l.paymentType === 'due' && detailsTxt.indexOf('credit') === -1) {
+            detailsTxt = (detailsTxt ? detailsTxt + ' · ' : '') + 'credit · Paid now ' +
+              fmtMoney(l.paidAmount || 0) + ' · Due ' + fmtMoney(l.dueAmount || 0);
           }
           if ((isSell || isReturn) && (l.customerName || l.customerPhone)) {
             detailsTxt = (detailsTxt ? detailsTxt + ' · ' : '') + 'Customer: ' +
@@ -3927,6 +4669,7 @@ service cloud.firestore {
               : [row];
             if (!group.length) group = [row];
             var others = 0, othersRefund = 0, custName = '', custPhone = '', adjG = 0;
+            var payTypeG = row.paymentType || '', paidG = row.paidAmount, dueG = row.dueAmount || 0;
             group.forEach(function (x) {
               if (Number(x.othersAmount) > others) others = Number(x.othersAmount) || 0;
               if (Number(x.othersRefund) > othersRefund) othersRefund = Number(x.othersRefund) || 0;
@@ -3955,6 +4698,9 @@ service cloud.firestore {
               othersRefund: isRet ? othersRefund : 0,
               autoTotal: Math.round(autoTotalG * 100) / 100,
               totalAdjustment: isRet ? 0 : adjG,
+              paymentType: payTypeG,
+              paidAmount: paidG,
+              dueAmount: dueG,
               total: Math.round(total * 100) / 100
             });
           });
@@ -4691,7 +5437,7 @@ service cloud.firestore {
     function renderSettings() {
       var st = $('api-status');
       if (st) { st.className = 'status-line ' + (isDemo() ? '' : 'ok'); st.textContent = 'Connected to Firebase Cloud Firestore — real-time sync is on (onSnapshot' + (fbPersistenceOn ? ' + offline persistence' : '') + ').'; }
-      var pl = $('firebase-project-line'); if (pl) pl.textContent = 'Project: ' + firebaseConfig.projectId + ' · Collections: users · medicines · medicine_prices · transactions';
+      var pl = $('firebase-project-line'); if (pl) pl.textContent = 'Project: ' + firebaseConfig.projectId + ' · Collections: users · medicines · medicine_prices · transactions · dues';
       var cv = $('firebase-config-view'); if (cv) cv.value = 'const firebaseConfig = ' + JSON.stringify(firebaseConfig, null, 2) + ';';
       var cs = $('cache-status');
       if (cs) {
@@ -4923,6 +5669,13 @@ service cloud.firestore {
 
       // Logs
       $('logs-refresh').addEventListener('click', loadLogs);
+
+      // Due screen
+      var duesSearchEl = $('dues-search');
+      if (duesSearchEl) duesSearchEl.addEventListener('input', renderDues);
+      var duesTabOpen = $('dues-tab-open'), duesTabPaid = $('dues-tab-paid');
+      if (duesTabOpen) duesTabOpen.addEventListener('click', function () { duesFilter = 'open'; renderDues(); });
+      if (duesTabPaid) duesTabPaid.addEventListener('click', function () { duesFilter = 'paid'; renderDues(); });
 
       // User Management (owner only) — in Settings + Users screen
       $('open-users-btn').addEventListener('click', function () {
