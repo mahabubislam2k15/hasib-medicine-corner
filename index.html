@@ -708,6 +708,13 @@
         font-size: 1.05rem; font-weight: 800;
       }
       #receipt-card .rc-thanks { text-align: center; color: #555; margin-top: 14px; font-size: 0.85rem; }
+      #receipt-card { position: relative; }
+      #receipt-card .rc-paid-stamp {
+        position: absolute; right: 4px; bottom: 2px; width: 118px; height: 118px;
+        transform: rotate(-10deg); opacity: 0.88; pointer-events: none; z-index: 2;
+      }
+      #receipt-card .rc-paid-stamp svg { width: 100%; height: 100%; display: block; }
+      #receipt-card .rc-stamp-space { height: 58px; }
       .receipt-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
       .receipt-actions .btn { flex: 1; min-width: 130px; }
       @media print {
@@ -734,6 +741,7 @@
           background: #fff !important; color: #000 !important;
           -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
+        #receipt-card .rc-paid-stamp { width: 30mm; height: 30mm; }
       }
 
       /* ---------- Toast & loader ---------- */
@@ -914,7 +922,7 @@
 
         <button class="text-link" id="login-setup-link" type="button">New here? Open the setup guide →</button>
         <noscript><div class="form-error show">JavaScript is turned off or blocked in this view, so sign-in cannot work. Please open the app from its hosting link in a normal browser tab.</div></noscript>
-        <p class="build-stamp">App build v32 · 21 Dec 2026</p>
+        <p class="build-stamp">App build v33 · 24 Dec 2026</p>
       </section>
 
       <!-- ================= SHELL ================= -->
@@ -3784,6 +3792,49 @@ service cloud.firestore {
       sum += r.type === 'return' ? (Number(r.othersRefund) || 0) : (Number(r.othersAmount) || 0);
       return Math.round(sum * 100) / 100;
     }
+    /* PAID stamp: shown only on fully-paid sale
+       invoices — cash sales and Due invoices with Remaining
+       Due = 0. Never on returns or open/partial Due. */
+    function receiptPaidStamp(r) {
+      if (!r || r.type === 'return') return false;
+      if (r.paymentType === 'due') return (Number(r.dueAmount) || 0) <= 0;
+      return true; // cash sale (incl. older sales with no paymentType)
+    }
+    function paidStampSvg() {
+      // Scalloped outer edge: smooth wavy circle path.
+      var cx = 100, cy = 100, pts = [], N = 144, bumps = 24;
+      for (var i = 0; i < N; i++) {
+        var a = (i / N) * Math.PI * 2;
+        var rad = 93 + 5 * Math.cos(a * bumps);
+        pts.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1));
+      }
+      // Distressed ink: deterministic speckle holes in a mask.
+      var seed = 42, speck = '';
+      function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+      for (var j = 0; j < 90; j++) {
+        var sa = rnd() * Math.PI * 2, sr = Math.sqrt(rnd()) * 92;
+        speck += '<circle cx="' + (cx + sr * Math.cos(sa)).toFixed(1) + '" cy="' +
+          (cy + sr * Math.sin(sa)).toFixed(1) + '" r="' + (0.7 + rnd() * 1.9).toFixed(1) + '" fill="#000"/>';
+      }
+      var ink = '#1b2a3a';
+      return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paid">' +
+        '<defs>' +
+        '<path id="rc-stamp-top" d="M 34,100 A 66,66 0 0 1 166,100" fill="none"/>' +
+        '<path id="rc-stamp-bottom" d="M 38,100 A 62,62 0 0 0 162,100" fill="none"/>' +
+        '<mask id="rc-stamp-mask"><rect width="200" height="200" fill="#fff"/>' + speck + '</mask>' +
+        '</defs>' +
+        '<g mask="url(#rc-stamp-mask)" fill="' + ink + '">' +
+        '<path d="M' + pts.join(' L') + ' Z" fill="' + ink + '"/>' +
+        '<circle cx="100" cy="100" r="84" fill="#ffffff" fill-opacity="0.82"/>' +
+        '<circle cx="100" cy="100" r="80" fill="none" stroke="' + ink + '" stroke-width="3.5"/>' +
+        '<text font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="800" letter-spacing="3.5" fill="' + ink + '">' +
+        '<textPath href="#rc-stamp-top" startOffset="50%" text-anchor="middle">. THANK YOU .</textPath></text>' +
+        '<text font-family="Arial, Helvetica, sans-serif" font-size="16.5" font-weight="800" letter-spacing="3.5" fill="' + ink + '">' +
+        '<textPath href="#rc-stamp-bottom" startOffset="50%" text-anchor="middle">. THANK YOU .</textPath></text>' +
+        '<text x="100" y="118" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" ' +
+        'font-size="47" font-weight="900" letter-spacing="1" fill="' + ink + '">PAID</text>' +
+        '</g></svg>';
+    }
     function renderReceiptCard() {
       if (!currentReceipt) return;
       var r = currentReceipt;
@@ -3838,7 +3889,10 @@ service cloud.firestore {
             '<div class="rc-paid-due"><span>' + (isDueInv ? 'Remaining Due' : 'Due') + '</span><span>' + esc(fmtMoney(r.dueAmount || 0)) + '</span></div>'
           : '') +
         dueHistoryHtml(r) +
-        '<div class="rc-thanks">Thank you — get well soon.</div>';
+        '<div class="rc-thanks">Thank you — get well soon.</div>' +
+        (receiptPaidStamp(r)
+          ? '<div class="rc-stamp-space"></div><div class="rc-paid-stamp">' + paidStampSvg() + '</div>'
+          : '');
     }
     function dueHistoryRows(r) {
       // [{label, amount}] — initial Paid now (if any) + payments.
@@ -3977,7 +4031,9 @@ service cloud.firestore {
       itemRows.forEach(function (row) { H += Math.max(1, row.lines.length) * 40 + 8; });
       var isCreditR = !isRet && r.paymentType === 'due';
       var histRowsJ = dueHistoryRows(r);
+      var showStampJ = receiptPaidStamp(r);
       H += 24 + 56 + (isCreditR ? 92 : 0) + (histRowsJ.length ? 24 + 40 + histRowsJ.length * 44 : 0) + 52 + PAD;
+      if (showStampJ) H += 150;
       var canvas = document.createElement('canvas');
       canvas.width = W; canvas.height = H;
       var ctx = canvas.getContext('2d');
@@ -4047,6 +4103,52 @@ service cloud.firestore {
       }
       ctx.font = '27px sans-serif'; ctx.fillStyle = '#555555'; ctx.textAlign = 'center';
       ctx.fillText('Thank you — get well soon.', W / 2, y);
+      if (showStampJ) {
+        // PAID stamp, pressed over the lower-right of the receipt.
+        var scx = W - PAD - 118, scy = H - PAD - 108, sR = 104;
+        ctx.save();
+        ctx.translate(scx, scy); ctx.rotate(-10 * Math.PI / 180);
+        ctx.globalAlpha = 0.88;
+        var inkJ = '#1b2a3a';
+        ctx.beginPath();
+        for (var si = 0; si <= 144; si++) {
+          var sang = (si / 144) * Math.PI * 2;
+          var srad = sR * 0.93 + sR * 0.05 * Math.cos(sang * 24);
+          var sx = srad * Math.cos(sang), sy = srad * Math.sin(sang);
+          if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath(); ctx.fillStyle = inkJ; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, sR * 0.84, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, sR * 0.80, 0, Math.PI * 2);
+        ctx.strokeStyle = inkJ; ctx.lineWidth = 4; ctx.stroke();
+        function curvedText(txt, radius, centerAngle, flip) {
+          ctx.font = '800 17px Arial, sans-serif'; ctx.fillStyle = inkJ;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          var widths = [], totalW = 0;
+          for (var ci = 0; ci < txt.length; ci++) {
+            var wch = ctx.measureText(txt[ci]).width + 3.5;
+            widths.push(wch); totalW += wch;
+          }
+          var ang = centerAngle + (flip ? 1 : -1) * (totalW / 2) / radius;
+          for (var cj = 0; cj < txt.length; cj++) {
+            var step = (widths[cj] / radius) * (flip ? -1 : 1);
+            var mid = ang + step / 2;
+            ctx.save();
+            ctx.translate(radius * Math.cos(mid), radius * Math.sin(mid));
+            ctx.rotate(mid + (flip ? -Math.PI / 2 : Math.PI / 2));
+            ctx.fillText(txt[cj], 0, 0);
+            ctx.restore();
+            ang += step;
+          }
+        }
+        curvedText('. THANK YOU .', sR * 0.66, -Math.PI / 2, false);
+        curvedText('. THANK YOU .', sR * 0.62, Math.PI / 2, true);
+        ctx.font = '900 50px "Arial Black", Arial, sans-serif';
+        ctx.fillStyle = inkJ; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('PAID', 0, 4);
+        ctx.restore();
+      }
       var safeId = String(r.transactionId || 'receipt').replace(/[^A-Za-z0-9-_]+/g, '-');
       var filename = 'hasib-medicine-corner-receipt-' + safeId + '.jpg';
       function download(url) {
